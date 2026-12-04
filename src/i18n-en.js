@@ -246,12 +246,26 @@ export const EN = {
  'Diese Claude-Version auf dem Pi kennt Remote Control noch nicht. Auf dem Pi „claude update“ ausführen.': 'This Claude version on the Pi does not know Remote Control yet. Run “claude update” on the Pi.',
  'Claude hat sich gleich wieder beendet. Im Pi-Terminal einmal „claude“ starten und anmelden, dann erneut versuchen.': 'Claude quit right away. Start “claude” once in the Pi terminal and sign in, then try again.',
  'Ungültiger Sitzungsname': 'Invalid session name',
+ // Agent view as a checklist, SSH guide, first run
+ 'Zugang und Projektordner': 'Access and project folder', 'Noch nicht eingerichtet': 'Not set up yet', 'Eingetragen': 'Added', 'Veraltet': 'Outdated', 'Aus': 'Off', 'Unbekannt': 'Unknown',
+ 'Pi Relay hat in deiner SSH-Konfiguration (~/.ssh/config) noch keinen Zugang zum Pi gefunden. So richtest du einen ein:': 'Pi Relay found no access to the Pi in your SSH configuration (~/.ssh/config) yet. Here is how to set one up:',
+ 'Automatisch mit deinem KI-Agenten': 'Automatically with your AI agent',
+ 'Den Prompt in Claude Code oder Codex einfügen. Er sucht den Pi im Netz, schlägt den Eintrag vor und fragt vor jeder Änderung.': 'Paste the prompt into Claude Code or Codex. It finds the Pi on the network, suggests the entry and asks before every change.',
+ 'Einrichtungs-Prompt kopieren': 'Copy setup prompt', 'Selbst eintragen': 'Add it yourself',
+ 'In der SSH-Konfiguration einen Block wie diesen ergänzen und speichern; Pi Relay liest ihn sofort ein:': 'Add a block like this to the SSH configuration and save; Pi Relay reads it right away:',
+ 'SSH-Konfiguration öffnen': 'Open SSH configuration', 'Schlüssel prüfen': 'Check keys',
+ 'Für die Anmeldung braucht der Pi deinen öffentlichen Schlüssel. Hier siehst du, welche Schlüssel da sind.': 'To sign in, the Pi needs your public key. Here you can see which keys you have.',
+ 'Schlüssel ansehen': 'View keys', 'Verbinde den Zugang, dann schlägt Pi Relay Ordner auf dem Pi vor.': 'Connect the access and Pi Relay suggests folders on the Pi.', 'Vorschläge': 'Suggestions',
+ 'Willkommen bei Pi Relay': 'Welcome to Pi Relay',
+ 'Noch ist kein Pi eingerichtet. Ein SSH-Zugang reicht für den Anfang; alles Weitere führt Pi Relay Schritt für Schritt.': 'No Pi is set up yet. One SSH access is enough to start; Pi Relay guides you through the rest step by step.',
 };
 
 const T = s => EN[s] ?? s;
 // "name (größer als 512 MiB), other: reason" → each reason in English
 const skippedFiles = s => s.replace(/ \(größer als 512 MiB\)/g, ' (larger than 512 MiB)').replace(/: ([^,]+)(?=, |$)/g, (_, r) => ': ' + T(r));
 export const PATTERNS = [
+ [/^Läuft · (.+)$/, m => `Running · ${m[1]}`],
+ [/^(.+) · (\/.+) · Zugriff aus$/, m => `${m[1]} · ${m[2]} · access off`],
  [/^Damit Chats in (.+) auf diesem PC den freigegebenen Ordner nutzen können, muss \1 Pi Relay als MCP-Server kennen\. Die MCP-Brücke nutzt den Zugang oben; den separaten SSH-Zugang im Agent-Client deaktiviert lassen\.$/, m => `For chats in ${m[1]} on this PC to use the shared folder, ${m[1]} must know Pi Relay as an MCP server. The MCP bridge uses the access above; keep the agent client's own SSH access switched off.`],
  [/^(.+) kennt Pi Relay\.$/, m => `${m[1]} knows Pi Relay.`],
  [/^(.+) kennt Pi Relay noch nicht\.$/, m => `${m[1]} does not know Pi Relay yet.`],

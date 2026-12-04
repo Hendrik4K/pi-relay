@@ -258,6 +258,8 @@ const {chromium}=load('playwright');
   await folder.fill('/home/pi/.config');assert((await agentPage.locator('.field-hint').innerText()).includes('~/.config'),'Hidden folder with write rights needs commands');
   await folder.fill('/home/pi/Desktop/Claude');
   assert.equal(await agentPage.locator('.field-hint').count(),0);assert(await grant.isEnabled(),'A subfolder can be saved');
+  await agentPage.setViewportSize({width:420,height:760});await agentPage.evaluate(()=>document.querySelectorAll('.setup-section').forEach(d=>d.open=true));await agentPage.waitForTimeout(300);
+  assert(await agentPage.locator('.view-body').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Agent setup sections fit a narrow window without sideways scrolling');
   await agentPage.close();
   // A longer server name (TigerVNC) widens the button a little; the badge stays inside it.
   const tigerPage=await browser.newPage({viewport:{width:900,height:760}});

@@ -245,6 +245,20 @@ def pi_claude_start(args):
         raise ValueError('Claude hat sich gleich wieder beendet. Im Pi-Terminal einmal „claude“ starten und anmelden, dann erneut versuchen.')
     return {'running': True, 'started': True}
 
+# Suggestions for the agent's project folder: visible folders directly in the home folder, newest first.
+# App-only (never an MCP tool); names only, nothing is read inside them.
+def home_folders():
+    home = Path.home()
+    found = []
+    try:
+        for entry in os.scandir(home):
+            if entry.name.startswith('.') or not entry.is_dir(follow_symlinks=False): continue
+            try: found.append((entry.stat(follow_symlinks=False).st_mtime, entry.name))
+            except OSError: pass
+    except OSError: pass
+    found.sort(reverse=True)
+    return {'home': str(home), 'folders': [str(home / name) for _, name in found[:12]]}
+
 # Read-only facts for the tray header: board model, RAM and the system drive.
 def device_info():
     def read(path):
@@ -533,6 +547,7 @@ class Broker:
             return {}
         if op == 'device_info': return device_info()
         if op == 'pi_claude_status': return pi_claude_status()
+        if op == 'home_folders': return home_folders()
         if op == 'pi_claude_start': return pi_claude_start(args)
         if op == 'screen_info': return screen_info()
         if op == 'vnc_server_info': return vnc_server_info()
@@ -612,7 +627,7 @@ def main():
             op = request.get('op')
             if op == 'tcp_send': broker.send_input(request.get('args', {}))
             elif op in ('run', 'list', 'read'): agents.submit(respond, request)
-            elif op in ('tcp_open', 'audio_status', 'vnc_server_info', 'device_info', 'screen_info', 'pi_claude_status', 'pi_claude_start'): control.submit(respond, request)
+            elif op in ('tcp_open', 'audio_status', 'vnc_server_info', 'device_info', 'screen_info', 'pi_claude_status', 'pi_claude_start', 'home_folders'): control.submit(respond, request)
             else: respond(request)
     finally:
         broker.close()

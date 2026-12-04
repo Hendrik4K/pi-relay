@@ -55,6 +55,8 @@ public sealed class RelayWindow : Window {
  private readonly Dictionary<string,Dictionary<string,JsonElement>> vncServers=new(StringComparer.OrdinalIgnoreCase);
  // Claude Code on the Pi (Remote Control): last status read over the Claude agent's SSH access.
  private object? piClaude;
+ // Folder suggestions per SSH access (visible folders in the Pi home), read on request over a connected access.
+ private readonly Dictionary<string,JsonElement> folderSuggestions=new(StringComparer.OrdinalIgnoreCase);
  private bool piClaudeBusy;
  // Facts from the Pi reach the panel only in the shapes it renders: short strings, numbers, booleans and
  // lists of short strings. Anything else is dropped, so a crafted answer cannot break the panel.
@@ -199,7 +201,7 @@ public sealed class RelayWindow : Window {
  private void WriteStatusFile(){File.WriteAllText(Path.Combine(dataFolder,"status.json"),Json.Encode(new{ready,pid=Environment.ProcessId,started,profiles=profiles.Count,keys=keys.Count,panelVisible=IsVisible,windowState=WindowState.ToString(),rounded,outline,panelTargetHeight,resizing=resizeTimer.IsEnabled,hideClipFrames,hideMaxOffset,hideClipsApplied,bottom=Top+ActualHeight,workAreaBottom=SystemParameters.WorkArea.Bottom,width=ActualWidth,height=ActualHeight,webWidth=web.ActualWidth,webHeight=web.ActualHeight,surface}));}
  // The Windows app mode (dark/light) decides the tone of the veil shown while Windows asks for the security key.
  private static string WindowsTheme(){try{using var key=Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");return key?.GetValue("AppsUseLightTheme") is int light&&light==1?"light":"dark";}catch{return "dark";}}
- private object Snapshot()=>new {version=AppVersion.Current,windowsTheme=WindowsTheme(),screens=screens.Keys,icons=icons.Snapshot(),devices=saved.Devices,reachability=reachability.Snapshot(),vncServers,integrated=integratedViewer.Snapshot(connections.Values.Any(c=>c.IsReady)),profiles,keys,settings=saved.Settings,panel=new{visible=IsVisible&&Opacity>0,collapsing,revealing},viewer=viewerUpdates.Snapshot(),agents=agents.ToDictionary(x=>x.Key,x=>new{saved.Agents[x.Key].Alias,saved.Agents[x.Key].Root,saved.Agents[x.Key].AllowCommands,saved.Agents[x.Key].AllowWrite,state=x.Value.VisibleState,mcp=AgentClients.Status(x.Key)}),piClaude=new{folder=saved.Agents["claude"].PiFolder,name=PiClaudeName,autostart=saved.Agents["claude"].PiAutostart,status=piClaude,busy=piClaudeBusy},events=events.TakeLast(80)};
+ private object Snapshot()=>new {version=AppVersion.Current,windowsTheme=WindowsTheme(),screens=screens.Keys,icons=icons.Snapshot(),devices=saved.Devices,reachability=reachability.Snapshot(),vncServers,integrated=integratedViewer.Snapshot(connections.Values.Any(c=>c.IsReady)),profiles,keys,settings=saved.Settings,panel=new{visible=IsVisible&&Opacity>0,collapsing,revealing},viewer=viewerUpdates.Snapshot(),agents=agents.ToDictionary(x=>x.Key,x=>new{saved.Agents[x.Key].Alias,saved.Agents[x.Key].Root,saved.Agents[x.Key].AllowCommands,saved.Agents[x.Key].AllowWrite,state=x.Value.VisibleState,mcp=AgentClients.Status(x.Key)}),folderSuggestions,piClaude=new{folder=saved.Agents["claude"].PiFolder,name=PiClaudeName,autostart=saved.Agents["claude"].PiAutostart,status=piClaude,busy=piClaudeBusy},events=events.TakeLast(80)};
  // While the panel is hidden nobody sees the state, so it isn't serialised every tick; every way of showing it pushes first.
  private void Push(){if(!Dispatcher.CheckAccess()){Dispatcher.BeginInvoke(new Action(Push));return;}foreach(var profile in profiles){var connection=connections.GetValueOrDefault(profile.Alias);profile.State=waitingFor.ContainsKey(profile.Alias)?"waiting":connection?.State=="ready"?"connected":connection?.State??"disconnected";}if(ready&&IsVisible&&Opacity>0)web.CoreWebView2.PostWebMessageAsJson(Json.Encode(new {type="state",data=Snapshot()}));UpdateIcon();}
  private void Notice(string message){if(ready)web.CoreWebView2.PostWebMessageAsJson(Json.Encode(new {type="notice",message}));}
@@ -218,7 +220,7 @@ public sealed class RelayWindow : Window {
   case "drag":if(System.Windows.Input.Mouse.LeftButton==System.Windows.Input.MouseButtonState.Pressed)DragMove();break;
   case "quit":Quit();break;
   case "refresh":await Refresh();break;
-  case "connectProfile":await EnsureConnection(r.GetProperty("alias").GetString()??"");break;
+  case "connectProfile":await EnsureConnection(r.GetProperty("alias").GetString()??"",r.TryGetProperty("retry",out var retry)&&retry.ValueKind==JsonValueKind.True);break;
   case "cancelLogin":authenticatingSession?.CancelLogin();break;
   case "cancelWait":if(waitingFor.TryGetValue(r.GetProperty("alias").GetString()??"",out var waitCancel))waitCancel.Cancel();break;
   case "connectTerminal":await ConnectTerminal(r.GetProperty("alias").GetString()??"");break;
@@ -266,6 +268,7 @@ public sealed class RelayWindow : Window {
   case "mcpRegister":await AgentClients.Register();Log("Claude Code: Pi Relay als MCP-Server eingetragen");Notice(L("In Claude Code eingetragen. Eine neue Claude-Sitzung starten, damit sie den Pi sieht.","Added to Claude Code. Start a new Claude session so it sees the Pi."));Push();break;
   case "mcpUnregister":await AgentClients.Unregister();Log("Claude Code: Pi-Relay-Eintrag entfernt");Notice(L("Aus Claude Code entfernt.","Removed from Claude Code."));Push();break;
   case "piClaudeSave":{var c=saved.Agents["claude"];var folder=(r.GetProperty("folder").GetString()??"").Trim();if(folder!=""&&!folder.StartsWith('/'))throw new InvalidOperationException(L("Ordner auf dem Pi als absoluten Pfad angeben, z. B. /home/pi/Projekte.","Enter the Pi folder as an absolute path, e.g. /home/pi/projects."));var name=(r.GetProperty("name").GetString()??"").Trim();if(name!=""&&!System.Text.RegularExpressions.Regex.IsMatch(name,@"^[\p{L}\p{N}_ .\-]{1,60}$"))throw new InvalidOperationException(L("Sitzungsname: nur Buchstaben, Ziffern, Leerzeichen, Punkt und Bindestrich.","Session name: letters, digits, spaces, dots and dashes only."));c.PiFolder=folder;c.PiName=name;c.PiAutostart=r.GetProperty("autostart").GetBoolean();Save();Push();break;}
+  case "piFolders":{var folderAlias=r.GetProperty("alias").GetString()??"";if(connections.TryGetValue(folderAlias,out var s)&&s.IsReady){folderSuggestions[folderAlias]=await s.Request("home_folders");Push();}break;}
   case "piClaudeCheck":await CheckPiClaude();break;
   case "piClaudeStart":await StartPiClaude(false);break;
   case "copyMcp":var agent=AgentId(r);var exe=Environment.ProcessPath!;System.Windows.Clipboard.SetText(Json.Encode(new {command=exe,args=new[]{"--mcp",agent}}));Notice("MCP-Konfiguration kopiert. In deinem Agent-Client als lokalen STDIO-Server eintragen.");break;
@@ -280,13 +283,21 @@ public sealed class RelayWindow : Window {
  }
  private static string AgentId(JsonElement r){var id=r.GetProperty("agent").GetString();return id is "codex" or "claude"?id:throw new InvalidOperationException("Unbekannter Agent");}
  private static void Open(string exe,string argument){var info=new ProcessStartInfo(exe is "notepad.exe" or "explorer.exe"?Path.Combine(exe=="explorer.exe"?Environment.GetFolderPath(Environment.SpecialFolder.Windows):Environment.SystemDirectory,exe):exe){UseShellExecute=true};info.ArgumentList.Add(argument);Process.Start(info);}
- private async Task<SharedSession> EnsureConnection(string alias){
+ private readonly Dictionary<string,Task<SharedSession>> logins=new();
+ // restart: only the explicit "request login again" click ends a hanging key confirmation and starts fresh.
+ // Every other request for the same access (agent grant, screen, terminal, chat) waits for the running login,
+ // so two ssh processes never compete for the security key and both fail.
+ private async Task<SharedSession> EnsureConnection(string alias,bool restart=false){
   if(!profiles.Any(p=>p.Alias==alias))throw new InvalidOperationException("Bekannten SSH-Zugang wählen");
   if(!connections.TryGetValue(alias,out var session)){session=new SharedSession(alias,()=>Dispatcher.BeginInvoke(new Action(Push)));connections[alias]=session;}
   if(session.IsReady){var host=profiles.First(p=>p.Alias==alias).Hostname;if(!saved.Devices.ContainsKey(host))_=LoadDeviceFacts(alias,session);return session;}
-  // Clicking connect again while an earlier key confirmation still hangs (dialog cancelled) ends that attempt and starts fresh.
-  if(authenticating){authenticatingSession?.CancelLogin();for(var i=0;i<100&&authenticating;i++)await Task.Delay(50);}
+  if(!restart&&logins.TryGetValue(alias,out var running))return await running;
+  if(authenticating&&restart){authenticatingSession?.CancelLogin();for(var i=0;i<100&&authenticating;i++)await Task.Delay(50);}
   if(authenticating)throw new InvalidOperationException("Eine Schlüsselbestätigung läuft bereits. Bitte zuerst diese Anmeldung abschließen.");
+  var login=Login(alias,session);logins[alias]=login;
+  try{return await login;}finally{if(logins.TryGetValue(alias,out var current)&&current==login)logins.Remove(alias);}
+ }
+ private async Task<SharedSession> Login(string alias,SharedSession session){
   var hostname=profiles.First(p=>p.Alias==alias).Hostname;var waited=false;
   if(reachability.Snapshot().GetValueOrDefault(hostname)=="offline"){await WaitForPi(alias,hostname);waited=true;}
   try{return await Authenticate(alias,session);}

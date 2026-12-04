@@ -8,7 +8,9 @@ param(
     [string]$ReleaseDir = '',
     [string]$StagingDir = '',
     [string]$BackupRoot = '',
-    [switch]$NoLaunch
+    [switch]$NoLaunch,
+    [int]$KeepBackups = 5,
+    [switch]$DeleteOldBackups
 )
 $ErrorActionPreference = 'Stop'
 $swapStarted = $false
@@ -66,6 +68,19 @@ try {
         try { Remove-Item -LiteralPath $old.FullName -Force; $removed++ } catch { }
     }
     if ($removed) { Write-Log "$removed alte, nicht mehr genutzte Dateien entfernt." }
+
+    # Keep only the newest activation backups; older ones go to the recycle bin (tests delete directly).
+    $older = @(Get-ChildItem -LiteralPath $BackupRoot -Directory -Filter 'activate-*' | Sort-Object Name -Descending | Select-Object -Skip $KeepBackups)
+    if ($older.Count) {
+        try {
+            Add-Type -AssemblyName Microsoft.VisualBasic
+            foreach ($dir in $older) {
+                if ($DeleteOldBackups) { Remove-Item -LiteralPath $dir.FullName -Recurse -Force }
+                else { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($dir.FullName, 'OnlyErrorDialogs', 'SendToRecycleBin') }
+            }
+            Write-Log "$($older.Count) ältere Sicherungen in den Papierkorb verschoben (die neuesten $KeepBackups bleiben)."
+        } catch { Write-Log ('Alte Sicherungen nicht aufgeräumt: ' + $_.Exception.Message) }
+    }
 
     if (-not $NoLaunch) {
         Write-Log 'Starte Pi Relay über den Explorer ...'

@@ -56,6 +56,7 @@ Pi Relay ist eine unkomplizierte Brücke zu deinem Raspberry Pi ohne Monitor. HD
 - **Terminal mit einem Klick**<br>Der Knopf `>_` neben deinem Zugang öffnet ein echtes SSH-Terminal auf deinem Pi.
 - **KI-Agenten direkt auf dem Pi**<br>Codex (ChatGPT) oder Claude arbeiten in einem Projektordner, den du freigibst. Lesen geht, Dateien ändern und Befehle knipst du einzeln an. Mit einem Klick trägst du Pi Relay in Claude Code ein, mit einem weiteren startest du Claude direkt auf dem Pi mit Remote Control.
 - **Schlüssel und eigene Bilder**<br>SSH-Schlüssel verwaltest du direkt in der App, YubiKey & Co. funktionieren. Bleib etwa 5 Sekunden mit der Maus auf dem Pi, Codex oder Claude, dann „PNG ändern“ klicken und dein Bild einsetzen.
+- **Geführte Einrichtung**<br>Jeder Teil der Agenten-Einrichtung ist ein Bereich, der mit Schritt-für-Schritt-Hilfe offen bleibt, bis er funktioniert, und dann zu einer grünen Zeile zusammenklappt. Noch kein SSH-Zugang? Eine Willkommenskarte und ein kopierbarer Prompt für deinen KI-Agenten bringen dich hin, und sobald die Verbindung steht, schlägt Pi Relay Projektordner auf dem Pi vor.
 - **Sprache**<br>Deutsch und Englisch, umschaltbar mit einem Klick in den Einstellungen.
 - **Dezent und Plug & Play**<br>Pi Relay wartet unauffällig in der Taskleiste und ist mit einem Klick da.
 

@@ -16,9 +16,10 @@ try {
     Require ($LASTEXITCODE -ne 0) 'Version mismatch must fail'
     Require ((Get-Content (Join-Path $release 'PiRelay.exe')) -eq 'old exe') 'Nothing is swapped on a version mismatch'
 
+    foreach ($n in 1..6) { New-Item -ItemType Directory -Force (Join-Path $backups "activate-2000010$n-000000") | Out-Null }
     $lock = [IO.File]::Open((Join-Path $release 'PiRelay.dll'), 'Open', 'Read', 'Read, Delete')
     try {
-        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script -ExpectedVersion '9.9.9' -ReleaseDir $release -StagingDir $staging -BackupRoot $backups -NoLaunch | Out-Null
+        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script -ExpectedVersion '9.9.9' -ReleaseDir $release -StagingDir $staging -BackupRoot $backups -NoLaunch -KeepBackups 3 -DeleteOldBackups | Out-Null
         Require ($LASTEXITCODE -eq 0) 'Activation succeeds'
     } finally { $lock.Dispose() }
     Require ((Get-Content (Join-Path $release 'PiRelay.exe')) -eq 'new exe') 'New executable in place'
@@ -28,5 +29,7 @@ try {
     Require (-not (Test-Path (Join-Path $release 'stale.dll.old-20200101000000'))) 'Unused earlier leftovers removed'
     $backup = Get-ChildItem $backups -Directory | Sort-Object Name | Select-Object -Last 1
     Require ((Get-Content (Join-Path $backup.FullName 'PiRelay.exe')) -eq 'old exe' -and (Test-Path (Join-Path $backup.FullName 'ui\assets\old.js'))) 'Previous version backed up'
-    Write-Host 'PASS: version guard, backup, locked-file swap, complete UI swap, leftover cleanup. No app stopped or launched.'
+    $left = @(Get-ChildItem $backups -Directory -Filter 'activate-*' | Sort-Object Name | ForEach-Object Name)
+    Require ($left.Count -eq 3 -and $left[2] -eq $backup.Name -and -not ($left -contains 'activate-20000104-000000')) 'Only the newest backups kept'
+    Write-Host 'PASS: version guard, backup, locked-file swap, complete UI swap, leftover cleanup, newest backups kept. No app stopped or launched.'
 } finally { Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue }
