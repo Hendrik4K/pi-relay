@@ -220,7 +220,14 @@ def pi_claude_status(args=None):
     if claude and not running:
         done = quiet([claude, '--help'], 25)
         if done and done.returncode == 0: remote = '--remote-control' in done.stdout
-    return {'running': running, 'claude': bool(claude), 'tmux': bool(tmux), 'remoteControl': remote}
+    return {'running': running, 'claude': bool(claude), 'tmux': bool(tmux), 'remoteControl': remote,
+            'claudeVersion': tool_version([claude, '--version']) if claude else '', 'tmuxVersion': tool_version([tmux, '-V']) if tmux else ''}
+
+def tool_version(command):
+    # Only reads the version line ("2.1.3 (Claude Code)", "tmux 3.3a"); nothing is updated.
+    done = quiet(command, 15)
+    found = re.search(r'\d+\.\d+[\w.\-]*', done.stdout if done and done.returncode == 0 else '')
+    return found.group(0) if found else ''
 
 def pi_claude_start(args):
     folder = Path(str(args.get('folder', '')).strip()).expanduser()
@@ -247,17 +254,43 @@ def pi_claude_start(args):
 
 # Suggestions for the agent's project folder: visible folders directly in the home folder, newest first.
 # App-only (never an MCP tool); names only, nothing is read inside them.
-def home_folders():
+def home_subfolder(wanted):
+    # A visible folder inside home (symlinks resolved), or ValueError.
+    home = Path(os.path.realpath(Path.home()))
+    if not wanted.startswith('/'): raise ValueError('Pfad muss absolut sein')
+    base = Path(os.path.realpath(wanted))
+    try: inside = base.relative_to(home)
+    except ValueError: raise ValueError('Nur Ordner im Home-Verzeichnis')
+    if any(part.startswith('.') for part in inside.parts): raise ValueError('Versteckte Ordner werden nicht angezeigt')
+    if not base.is_dir(): raise ValueError('Ordner nicht gefunden')
+    return base
+
+def home_folders(args=None):
+    # Read-only folder list for the folder picker: the home folder, or one visible folder inside it.
     home = Path.home()
+    wanted = str((args or {}).get('path') or '')
+    base = home_subfolder(wanted) if wanted else home
     found = []
     try:
-        for entry in os.scandir(home):
+        for entry in os.scandir(base):
             if entry.name.startswith('.') or not entry.is_dir(follow_symlinks=False): continue
             try: found.append((entry.stat(follow_symlinks=False).st_mtime, entry.name))
             except OSError: pass
     except OSError: pass
     found.sort(reverse=True)
-    return {'home': str(home), 'folders': [str(home / name) for _, name in found[:12]]}
+    limit = 30 if wanted else 12
+    return {'home': str(home), 'path': str(base), 'folders': [str(base / name) for _, name in found[:limit]]}
+
+# The folder picker's "new folder" click: one visible folder directly inside a folder in home. Nothing else.
+FOLDER_NAME = re.compile(r'[^\W_][\w .\-]{0,63}')
+def make_folder(args):
+    parent = home_subfolder(str(args.get('parent') or ''))
+    name = str(args.get('name') or '').strip()
+    if not FOLDER_NAME.fullmatch(name) or name.endswith(('.', ' ')): raise ValueError('Ordnername: Buchstaben, Zahlen, Leerzeichen, Punkt, Strich, Unterstrich (bis 64 Zeichen)')
+    target = parent / name
+    if target.exists(): raise ValueError('Diesen Ordner gibt es schon')
+    target.mkdir(mode=0o755)
+    return {'path': str(target)}
 
 # Read-only facts for the tray header: board model, RAM and the system drive.
 def device_info():
@@ -547,7 +580,8 @@ class Broker:
             return {}
         if op == 'device_info': return device_info()
         if op == 'pi_claude_status': return pi_claude_status()
-        if op == 'home_folders': return home_folders()
+        if op == 'home_folders': return home_folders(args)
+        if op == 'make_folder': return make_folder(args)
         if op == 'pi_claude_start': return pi_claude_start(args)
         if op == 'screen_info': return screen_info()
         if op == 'vnc_server_info': return vnc_server_info()
@@ -627,7 +661,7 @@ def main():
             op = request.get('op')
             if op == 'tcp_send': broker.send_input(request.get('args', {}))
             elif op in ('run', 'list', 'read'): agents.submit(respond, request)
-            elif op in ('tcp_open', 'audio_status', 'vnc_server_info', 'device_info', 'screen_info', 'pi_claude_status', 'pi_claude_start', 'home_folders'): control.submit(respond, request)
+            elif op in ('tcp_open', 'audio_status', 'vnc_server_info', 'device_info', 'screen_info', 'pi_claude_status', 'pi_claude_start', 'home_folders', 'make_folder'): control.submit(respond, request)
             else: respond(request)
     finally:
         broker.close()

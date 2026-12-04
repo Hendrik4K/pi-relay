@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "26.12.04.4"
+  #define AppVersion "26.12.04.10"
 #endif
 #ifndef ReleaseDir
   #define ReleaseDir "..\release-next"

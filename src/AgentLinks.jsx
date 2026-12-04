@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Copy, Plug, X, Play, ArrowClockwise, Check, CaretDown, Key, FileText, Sparkle, Pause, FolderSimple } from '@phosphor-icons/react';
+import { useEffect, useRef, useState } from 'react';
+import { Copy, Plug, X, Play, ArrowClockwise, Check, CaretDown, CaretRight, Key, FileText, Sparkle, Pause, FolderSimple, FolderPlus } from '@phosphor-icons/react';
 import { language } from './i18n.js';
 
 // The agent view is a short checklist: every part is a section that is open while something is missing
@@ -48,14 +48,48 @@ export function SshGuide({call,navigate}) {
  </div>;
 }
 
+// Folder picker made of chips: a click picks a folder, it moves to the front as the selected chip and its
+// subfolders fade in; a click on a selected chip goes back up one level. The Pi only lists visible folders in home.
+// Folder chips on the Pi: click a folder to open it (its subfolders slide in), click a crumb to go back.
+// "+ Neuer Ordner" creates one folder inside the folder shown, only on Enter, and opens it.
+export function FolderPicker({alias,connected,value,onPick,suggestions,tree,made,extra=[],call}) {
+ const [trail,setTrail]=useState([]);
+ const [naming,setNaming]=useState(false),[name,setName]=useState(''),[waiting,setWaiting]=useState(0),[error,setError]=useState('');
+ const [leaving,setLeaving]=useState(false);
+ const timer=useRef(0);
+ useEffect(()=>{if(connected&&alias)call('piFolders',{alias});},[alias,connected]);
+ useEffect(()=>{setTrail([]);setNaming(false);},[alias]);
+ useEffect(()=>{if(!waiting||made?.id!==waiting)return;setWaiting(0);if(made.error){setError(made.error);return;}setNaming(false);setName('');setError('');open(made.path);},[made]);
+ useEffect(()=>()=>clearTimeout(timer.current),[]);
+ if(!connected&&extra.length===0)return null;
+ const current=trail[trail.length-1];
+ const level=current?(tree?.[alias+'|'+current]?.folders):[...extra.map(e=>e.path),...(((connected&&suggestions?.[alias]?.folders)||[]).filter(f=>!extra.some(e=>e.path===f)))];
+ const label=f=>extra.find(e=>e.path===f&&!current)?.label||f.split('/').pop();
+ function move(next,picked){clearTimeout(timer.current);setLeaving(true);timer.current=setTimeout(()=>{setTrail(next);setLeaving(false);},140);onPick(picked);}
+ function open(f){if(connected)call('piFolders',{alias,path:f});move([...trail,f],f);}
+ function back(i){setNaming(false);move(trail.slice(0,i),i>0?trail[i-1]:'');}
+ const parent=current||suggestions?.[alias]?.home;
+ function create(){const n=name.trim();if(!n||waiting)return;const id=Date.now();setWaiting(id);setError('');call('piMkdir',{alias,parent,name:n,id});}
+ const newChip=connected&&parent&&level&&(naming?<span className="folder-new">
+  <input autoFocus value={name} maxLength={64} placeholder="Name des neuen Ordners" aria-label="Name des neuen Ordners" disabled={Boolean(waiting)} onChange={e=>{setName(e.target.value);setError('');}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();create();}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setNaming(false);setName('');setError('');}}}/>
+  <button className="folder-chip" disabled={!name.trim()||Boolean(waiting)} onClick={create} title={'Anlegen in '+parent}>{waiting?'Legt an …':'Anlegen'}</button>
+  {error&&<span className="folder-note error" role="alert">{error}</span>}
+ </span>:<button className="folder-chip add" title={'Neuen Ordner anlegen in '+parent} onClick={()=>setNaming(true)}><FolderPlus size={13}/>Neuer Ordner</button>);
+ return <div className={'folder-picker'+(leaving?' leaving':'')} aria-label="Vorschläge">
+  {trail.length>0&&<div className="folder-trail">{trail.map((f,i)=><span key={f} className="folder-crumb-wrap">{i>0&&<CaretRight size={11}/>}<button className="folder-chip selected crumb" title={f+' (Klick: eine Ebene zurück)'} onClick={()=>back(i)}><FolderSimple size={13} weight="fill"/>{i===0?label(f):f.split('/').pop()}</button></span>)}</div>}
+  <div className="folder-chips" key={trail.join('/')}>
+   {!level?<span className="folder-note">Lädt …</span>:level.length===0?<span className="folder-note">{trail.length?'Keine Unterordner':'Keine Ordner gefunden'}</span>:level.map((f,i)=><button key={f} className={'folder-chip'+(value===f?' selected':'')} style={{animationDelay:Math.min(i,10)*18+'ms'}} title={f} onClick={()=>open(f)}><FolderSimple size={13}/>{label(f)}</button>)}
+   {newChip}
+  </div>
+ </div>;
+}
+
 // SSH access, project folder and rights for one agent.
-export function AccessSetup({id,draft,setDraft,saved,state,profiles,home,rootBlocked,rootReason,suggestions,call,navigate,onGrant}) {
+export function AccessSetup({id,draft,setDraft,saved,state,profiles,home,rootBlocked,rootReason,suggestions,folderChildren,folderMade,call,navigate,onGrant}) {
  const done=Boolean(saved.alias&&saved.root);
  const live=['ready','active','busy'].includes(state);
  const profile=profiles.find(p=>p.alias===draft.alias);
  const connected=profile?.state==='connected';
- useEffect(()=>{if(connected)call('piFolders',{alias:draft.alias});},[draft.alias,connected]);
- const folders=(connected&&suggestions?.[draft.alias]?.folders)||[];
  const summary=done?saved.alias+' · '+saved.root+(live?'':' · Zugriff aus'):'Noch nicht eingerichtet';
  return <SetupSection title="Zugang und Projektordner" done={done} summary={summary}>
   {profiles.length===0?<SshGuide call={call} navigate={navigate}/>:<>
@@ -63,7 +97,7 @@ export function AccessSetup({id,draft,setDraft,saved,state,profiles,home,rootBlo
    <label className="field">SSH-Zugang<select value={draft.alias} onChange={e=>setDraft(a=>({...a,alias:e.target.value}))}><option value="">Zugang wählen</option>{profiles.map(p=><option key={p.alias} value={p.alias}>{p.alias} · {p.user}@{p.hostname}</option>)}</select></label>
    <label className="field">Projektordner auf dem Pi<input value={draft.root} placeholder={home+'/Projekte'} aria-invalid={rootBlocked} onChange={e=>setDraft(a=>({...a,root:e.target.value}))}/>{rootBlocked&&<small className="field-hint">{rootReason} Bitte einen Unterordner wählen, z. B. {home}/Projekte.</small>}</label>
    {draft.alias&&!connected&&<p className="muted-note setup-inline">Verbinde den Zugang, dann schlägt Pi Relay Ordner auf dem Pi vor. <button className="key-button" onClick={()=>call('connectProfile',{alias:draft.alias})}>Verbinden</button></p>}
-   {folders.length>0&&<div className="folder-chips" aria-label="Vorschläge">{folders.map(f=><button key={f} className={'folder-chip'+(draft.root===f?' selected':'')} title={f} onClick={()=>setDraft(a=>({...a,root:f}))}><FolderSimple size={13}/>{f.split('/').pop()}</button>)}</div>}
+   {draft.alias&&<FolderPicker alias={draft.alias} connected={connected} value={draft.root} onPick={f=>setDraft(a=>({...a,root:f}))} suggestions={suggestions} tree={folderChildren} made={folderMade} call={call}/>}
    <label className="permission"><input type="checkbox" checked={draft.allowWrite} onChange={e=>setDraft(a=>({...a,allowWrite:e.target.checked}))}/><span><strong>Dateien ändern erlauben</strong><small>Nur im Projektordner. Versteckte und ausführbare Dateien nur zusammen mit Befehlen.</small></span></label>
    <label className="permission"><input type="checkbox" checked={draft.allowCommands} onChange={e=>setDraft(a=>({...a,allowCommands:e.target.checked}))}/><span><strong>Befehle ausführen erlauben</strong><small>Befehle haben die Rechte des gewählten Pi-Benutzers. Der Projektordner ist dafür keine Sandbox.</small></span></label>
    <div className="dialog-actions"><button className="primary-action compact" disabled={!draft.alias||!draft.root.startsWith('/')||rootBlocked} onClick={onGrant}><Plug size={18}/>{connected?'Zugriff freigeben':'Verbinden & freigeben'}</button><button className="small-button" onClick={()=>call('disconnectAgent',{agent:id})}><Pause size={17}/>Zugriff beenden</button></div>
@@ -95,33 +129,57 @@ function piStateText(pi,connected) {
  if(!s)return ['idle','Noch nicht geprüft.'];
  if(s.error)return ['warn','Prüfung fehlgeschlagen: '+s.error];
  if(s.running)return ['good','Läuft. Chats in der Claude-App erreichen die Sitzung über Remote Control.'];
- if(!s.claude)return ['warn','Claude Code ist auf dem Pi nicht installiert.'];
- if(!s.tmux)return ['warn','tmux fehlt auf dem Pi (sudo apt install tmux).'];
- if(s.remoteControl===false)return ['warn','Die Claude-Version auf dem Pi kennt Remote Control noch nicht (auf dem Pi „claude update“).'];
+ if(!s.claude)return ['warn','Claude Code ist auf dem Pi nicht installiert. Im Pi-Terminal installieren:','curl -fsSL https://claude.ai/install.sh | bash'];
+ if(!s.tmux)return ['warn','tmux fehlt auf dem Pi. Im Pi-Terminal installieren (das Passwort tippst du selbst):','sudo apt install tmux'];
+ if(s.remoteControl===false)return ['warn','Die Claude-Version auf dem Pi kennt Remote Control noch nicht. Im Pi-Terminal aktualisieren:','claude update'];
  return ['warn','Aus. Chats in der Claude-App erreichen den Pi-Claude gerade nicht.'];
 }
 
-export function PiClaude({pi,root,home,connected,call}) {
- const [draft,setDraft]=useState({folder:pi?.folder||'',name:pi?.name||'Raspberry Pi',autostart:Boolean(pi?.autostart)});
+export function PiClaude({pi,root,home,alias,connected,suggestions,folderChildren,folderMade,call}) {
+ // The project folder from above is the ready-made choice; the Pi's own folders follow as one-click chips.
+ const [draft,setDraft]=useState({folder:pi?.folder||root||'',name:pi?.name||'Raspberry Pi',autostart:Boolean(pi?.autostart)});
  useEffect(()=>{call('piClaudeCheck');},[]);
  const folder=draft.folder.trim()||root;
  const folderBad=draft.folder.trim()!==''&&!draft.folder.trim().startsWith('/');
  const nameBad=!/^[\p{L}\p{N}_ .\-]{1,60}$/u.test(draft.name.trim());
  function save(next){const value={...draft,...next};setDraft(value);if((value.folder.trim()===''||value.folder.trim().startsWith('/'))&&/^[\p{L}\p{N}_ .\-]{1,60}$/u.test(value.name.trim()))call('piClaudeSave',{folder:value.folder.trim(),name:value.name.trim(),autostart:value.autostart});}
- const [tone,text]=piStateText(pi,connected);
+ const [tone,text,command]=piStateText(pi,connected);
  const running=Boolean(pi?.status?.running);
  return <SetupSection title="Claude läuft auf dem Pi (Remote Control)" done={running} summary={running?'Läuft · '+(pi?.name||draft.name):pi?.busy?'Startet …':connected?'Aus':'Unbekannt'}>
   <p className="muted-note">Etwas anderes als der Zugriff oben: Hier arbeitet Claude Code direkt auf dem Pi und ist in der Claude-App als eigene Sitzung erreichbar. Pi Relay startet sie nur auf Knopfdruck in einer tmux-Sitzung, die das Trennen übersteht, und ändert nichts an der Einrichtung des Pi.</p>
   <label className="field">Ordner auf dem Pi<input value={draft.folder} placeholder={root||home+'/Projekte'} aria-invalid={folderBad} onChange={e=>setDraft(d=>({...d,folder:e.target.value}))} onBlur={()=>save({})}/>{folderBad&&<small className="field-hint">{`Bitte einen absoluten Pfad angeben, z. B. ${home}/Projekte.`}</small>}</label>
+  <FolderPicker alias={alias} connected={connected} value={folder} onPick={f=>save({folder:f})} suggestions={suggestions} tree={folderChildren} made={folderMade} extra={root?[{path:root,label:'Projektordner'}]:[]} call={call}/>
+  {alias&&!connected&&<p className="muted-note setup-inline">Verbinde den Zugang, dann schlägt Pi Relay Ordner auf dem Pi vor. <button className="key-button" onClick={()=>call('connectProfile',{alias})}>Verbinden</button></p>}
   <label className="field">Name der Sitzung in der Claude-App<input value={draft.name} aria-invalid={nameBad} onChange={e=>setDraft(d=>({...d,name:e.target.value}))} onBlur={()=>save({})}/></label>
   <label className="permission"><input type="checkbox" checked={draft.autostart} onChange={e=>save({autostart:e.target.checked})}/><span><strong>Beim Verbinden automatisch starten</strong><small>Startet nur, wenn noch keine Sitzung läuft. Ein Autostart nach jedem Pi-Neustart ist Sache der Pi-Einrichtung.</small></span></label>
   <div className={'link-state '+tone}><i/>{text}</div>
+  {command&&<CopyCommand text={command}/>}
   <div className="link-actions">
    <button className="small-button" disabled={pi?.busy||running||!folder?.startsWith('/')||folderBad||nameBad} onClick={()=>{save({});call('piClaudeStart');}}><Play size={16}/>Claude auf dem Pi starten</button>
    <button className="small-button" disabled={pi?.busy||!connected} onClick={()=>call('piClaudeCheck')}><ArrowClockwise size={16}/>Status prüfen</button>
   </div>
-  <p className="muted-note">Hängt die Sitzung (z. B. Anmeldung oder Ordner-Vertrauen beim ersten Start), im Pi-Terminal „tmux attach -t pi-relay-claude“ eingeben.</p>
+  <PiVersions status={pi?.status}/>
+  <p className="muted-note">Hängt die Sitzung (z. B. Anmeldung oder Ordner-Vertrauen beim ersten Start), im Pi-Terminal diesen Befehl eingeben:</p>
+  <CopyCommand text="tmux attach -t pi-relay-claude"/>
  </SetupSection>;
+}
+
+// Installed versions on the Pi, read only. Claude Code updates itself; tmux comes with the Pi's own updates
+// (Pi Relay starts sessions with "new-session -e", which needs tmux 3.0 or newer).
+function PiVersions({status}) {
+ if(!status||(!status.claudeVersion&&!status.tmuxVersion))return null;
+ const tmuxOld=status.tmuxVersion&&parseInt(status.tmuxVersion,10)<3;
+ return <div className="pi-versions">
+  <span className="muted-note">{'Auf dem Pi: '+[status.claudeVersion&&'Claude Code '+status.claudeVersion,status.tmuxVersion&&'tmux '+status.tmuxVersion].filter(Boolean).join(' · ')}</span>
+  {tmuxOld?<><span className="muted-note">tmux ist zu alt für Pi Relay (mindestens 3.0). Im Pi-Terminal aktualisieren (das Passwort tippst du selbst):</span><CopyCommand text="sudo apt update && sudo apt install tmux"/></>
+  :<span className="muted-note">Claude Code aktualisiert sich selbst, tmux kommt mit den normalen Pi-Updates (sudo apt upgrade).</span>}
+ </div>;
+}
+
+// A command for the Pi terminal, shown as code with a copy button (nothing runs by itself).
+function CopyCommand({text}) {
+ const [copied,setCopied]=useState(false);
+ return <div className="setup-inline copy-command"><code className="setup-code">{text}</code><button className="small-button" onClick={()=>{navigator.clipboard?.writeText(text);setCopied(true);setTimeout(()=>setCopied(false),1600);}}><Copy size={16}/>{copied?'Kopiert':'Kopieren'}</button></div>;
 }
 
 // Start page while nothing is set up yet: one card with the next step instead of an empty panel.

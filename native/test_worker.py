@@ -204,6 +204,24 @@ class WorkerTests(unittest.TestCase):
    with self.assertRaises(PermissionError):worker.vnc_peer_check(0xD431,5900,net)
    with self.assertRaises(PermissionError):worker.vnc_peer_check(0xBEEF,5900,net)
 
+ @unittest.skipIf(os.name=='nt','POSIX paths')
+ def test_folder_picker_stays_in_home(self):
+  with tempfile.TemporaryDirectory() as d:
+   home=Path(d).resolve()/'pi';(home/'Desktop'/'Claude').mkdir(parents=True);(home/'.secret'/'x').mkdir(parents=True);(home/'Desktop'/'.hidden').mkdir()
+   saved=os.environ.get('HOME');os.environ['HOME']=str(home)
+   try:
+    self.assertEqual(worker.home_folders()['folders'],[str(home/'Desktop')])
+    self.assertEqual(worker.home_folders({'path':str(home/'Desktop')})['folders'],[str(home/'Desktop'/'Claude')])
+    for bad in (str(home/'.secret'),d,'/etc','Desktop'):
+     with self.assertRaises(ValueError,msg=bad):worker.home_folders({'path':bad})
+    made=worker.make_folder({'parent':str(home/'Desktop'),'name':'Claude-Zugang'})['path']
+    self.assertEqual(made,str(home/'Desktop'/'Claude-Zugang'));self.assertTrue(Path(made).is_dir())
+    self.assertTrue(Path(worker.make_folder({'parent':str(home),'name':'Neu 2'})['path']).is_dir())
+    for parent,name in ((str(home/'Desktop'),'Claude-Zugang'),(str(home/'Desktop'),'../x'),(str(home/'Desktop'),'.versteckt'),(str(home/'Desktop'),'a/b'),(str(home/'Desktop'),''),(str(home/'Desktop'),'x'*65),(str(home/'.secret'),'x'),('/etc','x'),(d,'x')):
+     with self.assertRaises(ValueError,msg=(parent,name)):worker.make_folder({'parent':parent,'name':name})
+   finally:
+    if saved is None:os.environ.pop('HOME',None)
+    else:os.environ['HOME']=saved
  def test_pi_claude_start_checks_input(self):
   # Invalid names and missing folders fail before anything is started on the Pi.
   for name in ['', 'x;rm -rf ~', 'a'*61, 'Pi$(id)']:
