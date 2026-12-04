@@ -54,7 +54,7 @@ Pi Relay is a no-fuss bridge to your Raspberry Pi without a monitor. No more HDM
 - **Mouse, keyboard and microphone**<br>Use your Windows PC's mouse, keyboard and microphone without plugging anything into the Pi.
 - **Files and clipboard**<br>Drag & drop files into the window and they land on the Pi desktop. Copy & paste works both ways, and "To Pi" sends whatever you copied last over again any time.
 - **Terminal with one click**<br>The `>_` button next to your access opens a real SSH terminal on your Pi.
-- **AI agents right on the Pi**<br>Codex (ChatGPT) or Claude work in one project folder you share. Reading is fine; changing files and running commands you switch on one by one.
+- **AI agents right on the Pi**<br>Codex (ChatGPT) or Claude work in one project folder you share. Reading is fine; changing files and running commands you switch on one by one. One click adds Pi Relay to Claude Code, and another starts Claude on the Pi itself with Remote Control.
 - **Keys and your own pictures**<br>Manage your SSH keys right in the app; YubiKey & co. work. Stay on the Pi, Codex or Claude with the mouse for about 5 seconds, then click "Change PNG" and pick your picture.
 - **Language**<br>English and German, switched with one click in the settings.
 - **Low-key and plug & play**<br>Pi Relay waits quietly in the taskbar and is there with one click.
@@ -188,7 +188,10 @@ No. The VNC server listens on the Pi itself only; the picture travels through yo
 Yes. Any key your Windows SSH client can use works, including `ed25519-sk` keys on a YubiKey.
 
 **Can Claude or Codex work on the Pi?**<br>
-Yes, in one project folder you share. Reading is allowed; changing files and running commands you switch on one by one.
+Yes, in one project folder you share. Reading is allowed; changing files and running commands you switch on one by one. In the Claude view, "Add to Claude Code" registers Pi Relay so chats on your PC can use that folder.
+
+**Can I start Claude Code on the Pi from Windows?**<br>
+Yes. "Start Claude on the Pi" launches Claude Code there with Remote Control in a tmux session that survives disconnecting, so it shows up in the Claude app. It never starts a second one and installs nothing on the Pi (tmux must be there).
 
 </details>
 

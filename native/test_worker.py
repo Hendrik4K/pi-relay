@@ -204,4 +204,10 @@ class WorkerTests(unittest.TestCase):
    with self.assertRaises(PermissionError):worker.vnc_peer_check(0xD431,5900,net)
    with self.assertRaises(PermissionError):worker.vnc_peer_check(0xBEEF,5900,net)
 
+ def test_pi_claude_start_checks_input(self):
+  # Invalid names and missing folders fail before anything is started on the Pi.
+  for name in ['', 'x;rm -rf ~', 'a'*61, 'Pi$(id)']:
+   with self.assertRaises(ValueError):worker.pi_claude_start({'folder':str(self.root),'name':name})
+  with self.assertRaises(ValueError):worker.pi_claude_start({'folder':str(self.root/'missing'),'name':'Raspberry Pi'})
+  with self.assertRaises(ValueError):worker.pi_claude_start({'folder':'relative/path','name':'Raspberry Pi'})
 if __name__=='__main__':unittest.main()

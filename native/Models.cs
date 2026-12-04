@@ -14,7 +14,7 @@ public static class AppVersion {
  public static readonly string Current=Format(typeof(AppVersion).Assembly.GetName().Version);
 }
 public static class Lang { public static bool English=System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName!="de"; public static string L(string de,string en)=>English?en:de; }
-public sealed class AgentConfig { public string Alias {get;set;}=""; public string Root {get;set;}=""; public bool AllowCommands {get;set;} public bool AllowWrite {get;set;} }
+public sealed class AgentConfig { public string Alias {get;set;}=""; public string Root {get;set;}=""; public bool AllowCommands {get;set;} public bool AllowWrite {get;set;} public string PiFolder {get;set;}=""; public string PiName {get;set;}=""; public bool PiAutostart {get;set;} }
 // Board facts read once over an existing SSH session, remembered per Pi address.
 public sealed class DeviceFacts { public string Model {get;set;}=""; public long MemoryBytes {get;set;} public long StorageBytes {get;set;} public string StorageKind {get;set;}=""; }
 public sealed class SavedState { public Dictionary<string,DeviceFacts> Devices {get;set;}=new(StringComparer.OrdinalIgnoreCase); public UiSettings Settings {get;set;}=new(); public Dictionary<string,AgentConfig> Agents {get;set;}=new(){{"codex",new()},{"claude",new()}}; public List<string> AddedKeys {get;set;}=[]; }

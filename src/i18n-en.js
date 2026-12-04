@@ -225,12 +225,41 @@ export const EN = {
  'Unbekannter Viewer': 'Unknown viewer',
  'Für die aktuelle Version ist kein portabler Windows-Viewer veröffentlicht': 'No portable Windows viewer is published for the current version',
  'Classic-Viewer-Version konnte nicht aus der Herstellerliste gelesen werden': "The Classic viewer version couldn't be read from the vendor's list",
+ // Agent view: MCP entry and Claude on the Pi
+ 'Pi-Zugriff für Chats auf diesem PC': 'Pi access for chats on this PC', 'Claude läuft auf dem Pi (Remote Control)': 'Claude running on the Pi (Remote Control)',
+ 'In Claude Code eintragen': 'Add to Claude Code', 'Eintrag entfernen': 'Remove entry', 'Nicht eingetragen': 'Not added',
+ 'Nach dem Eintragen eine neue Claude-Sitzung starten, damit sie den Pi sieht.': 'After adding it, start a new Claude session so it sees the Pi.',
+ 'Die kopierte Konfiguration in Codex als lokalen STDIO-Server eintragen.': 'Add the copied configuration in Codex as a local STDIO server.',
+ 'Startet …': 'Starting …', 'Unbekannt, solange der SSH-Zugang nicht verbunden ist.': 'Unknown while the SSH access is not connected.', 'Noch nicht geprüft.': 'Not checked yet.',
+ 'Läuft. Chats in der Claude-App erreichen die Sitzung über Remote Control.': 'Running. Chats in the Claude app reach the session through Remote Control.',
+ 'Claude Code ist auf dem Pi nicht installiert.': 'Claude Code is not installed on the Pi.', 'tmux fehlt auf dem Pi (sudo apt install tmux).': 'tmux is missing on the Pi (sudo apt install tmux).',
+ 'Die Claude-Version auf dem Pi kennt Remote Control noch nicht (auf dem Pi „claude update“).': 'The Claude version on the Pi does not know Remote Control yet (run “claude update” on the Pi).',
+ 'Aus. Chats in der Claude-App erreichen den Pi-Claude gerade nicht.': 'Off. Chats in the Claude app cannot reach the Pi Claude right now.',
+ 'Etwas anderes als der Zugriff oben: Hier arbeitet Claude Code direkt auf dem Pi und ist in der Claude-App als eigene Sitzung erreichbar. Pi Relay startet sie nur auf Knopfdruck in einer tmux-Sitzung, die das Trennen übersteht, und ändert nichts an der Einrichtung des Pi.': 'Different from the access above: here Claude Code works directly on the Pi and can be reached in the Claude app as its own session. Pi Relay only starts it when you click, in a tmux session that survives disconnecting, and changes nothing in the Pi setup.',
+ 'Ordner auf dem Pi': 'Folder on the Pi', 'Name der Sitzung in der Claude-App': 'Session name in the Claude app', 'Beim Verbinden automatisch starten': 'Start automatically when connecting',
+ 'Startet nur, wenn noch keine Sitzung läuft. Ein Autostart nach jedem Pi-Neustart ist Sache der Pi-Einrichtung.': 'Starts only if no session is running yet. Starting after every Pi reboot belongs to the Pi setup.',
+ 'Claude auf dem Pi starten': 'Start Claude on the Pi', 'Status prüfen': 'Check status',
+ 'Hängt die Sitzung (z. B. Anmeldung oder Ordner-Vertrauen beim ersten Start), im Pi-Terminal „tmux attach -t pi-relay-claude“ eingeben.': 'If the session hangs (e.g. sign-in or folder trust on first start), enter “tmux attach -t pi-relay-claude” in the Pi terminal.',
+ 'Designvorschau: Das passiert in der Windows-App.': 'Design preview: this happens in the Windows app.',
+ 'Claude Code ist auf dem Pi nicht installiert (Befehl „claude“ nicht gefunden).': 'Claude Code is not installed on the Pi (command “claude” not found).',
+ 'tmux fehlt auf dem Pi. Installieren mit: sudo apt install tmux': 'tmux is missing on the Pi. Install it with: sudo apt install tmux',
+ 'Diese Claude-Version auf dem Pi kennt Remote Control noch nicht. Auf dem Pi „claude update“ ausführen.': 'This Claude version on the Pi does not know Remote Control yet. Run “claude update” on the Pi.',
+ 'Claude hat sich gleich wieder beendet. Im Pi-Terminal einmal „claude“ starten und anmelden, dann erneut versuchen.': 'Claude quit right away. Start “claude” once in the Pi terminal and sign in, then try again.',
+ 'Ungültiger Sitzungsname': 'Invalid session name',
 };
 
 const T = s => EN[s] ?? s;
 // "name (größer als 512 MiB), other: reason" → each reason in English
 const skippedFiles = s => s.replace(/ \(größer als 512 MiB\)/g, ' (larger than 512 MiB)').replace(/: ([^,]+)(?=, |$)/g, (_, r) => ': ' + T(r));
 export const PATTERNS = [
+ [/^Damit Chats in (.+) auf diesem PC den freigegebenen Ordner nutzen können, muss \1 Pi Relay als MCP-Server kennen\. Die MCP-Brücke nutzt den Zugang oben; den separaten SSH-Zugang im Agent-Client deaktiviert lassen\.$/, m => `For chats in ${m[1]} on this PC to use the shared folder, ${m[1]} must know Pi Relay as an MCP server. The MCP bridge uses the access above; keep the agent client's own SSH access switched off.`],
+ [/^(.+) kennt Pi Relay\.$/, m => `${m[1]} knows Pi Relay.`],
+ [/^(.+) kennt Pi Relay noch nicht\.$/, m => `${m[1]} does not know Pi Relay yet.`],
+ [/^(.+) hat einen alten Pi-Relay-Eintrag \(anderer Programmpfad\)\.$/, m => `${m[1]} has an old Pi Relay entry (different program path).`],
+ [/^Prüfung fehlgeschlagen: (.+)$/, m => `Check failed: ${T(m[1])}`],
+ [/^Bitte einen absoluten Pfad angeben, z\. B\. (.+)\.$/, m => `Please enter an absolute path, e.g. ${m[1]}.`],
+ [/^Ordner auf dem Pi nicht gefunden: (.+)$/, m => `Folder not found on the Pi: ${m[1]}`],
+ [/^tmux konnte die Sitzung nicht starten: (.+)$/, m => `tmux could not start the session: ${m[1]}`],
  [/^(.+) Pi-Bildschirm öffnen$/, m => `Open ${m[1]} Pi screen`],
  [/^(.+) Terminal öffnen$/, m => `Open ${m[1]} terminal`],
  [/^Terminal für (.+) öffnen$/, m => `Open terminal for ${m[1]}`],

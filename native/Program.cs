@@ -53,6 +53,9 @@ public sealed class RelayWindow : Window {
  private readonly HostReachability reachability;
  private readonly Dictionary<string,CancellationTokenSource> waitingFor=new();
  private readonly Dictionary<string,Dictionary<string,JsonElement>> vncServers=new(StringComparer.OrdinalIgnoreCase);
+ // Claude Code on the Pi (Remote Control): last status read over the Claude agent's SSH access.
+ private object? piClaude;
+ private bool piClaudeBusy;
  // Facts from the Pi reach the panel only in the shapes it renders: short strings, numbers, booleans and
  // lists of short strings. Anything else is dropped, so a crafted answer cannot break the panel.
  internal static Dictionary<string,JsonElement> Checked(JsonElement info){
@@ -196,7 +199,7 @@ public sealed class RelayWindow : Window {
  private void WriteStatusFile(){File.WriteAllText(Path.Combine(dataFolder,"status.json"),Json.Encode(new{ready,pid=Environment.ProcessId,started,profiles=profiles.Count,keys=keys.Count,panelVisible=IsVisible,windowState=WindowState.ToString(),rounded,outline,panelTargetHeight,resizing=resizeTimer.IsEnabled,hideClipFrames,hideMaxOffset,hideClipsApplied,bottom=Top+ActualHeight,workAreaBottom=SystemParameters.WorkArea.Bottom,width=ActualWidth,height=ActualHeight,webWidth=web.ActualWidth,webHeight=web.ActualHeight,surface}));}
  // The Windows app mode (dark/light) decides the tone of the veil shown while Windows asks for the security key.
  private static string WindowsTheme(){try{using var key=Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");return key?.GetValue("AppsUseLightTheme") is int light&&light==1?"light":"dark";}catch{return "dark";}}
- private object Snapshot()=>new {version=AppVersion.Current,windowsTheme=WindowsTheme(),screens=screens.Keys,icons=icons.Snapshot(),devices=saved.Devices,reachability=reachability.Snapshot(),vncServers,integrated=integratedViewer.Snapshot(connections.Values.Any(c=>c.IsReady)),profiles,keys,settings=saved.Settings,panel=new{visible=IsVisible&&Opacity>0,collapsing,revealing},viewer=viewerUpdates.Snapshot(),agents=agents.ToDictionary(x=>x.Key,x=>new{saved.Agents[x.Key].Alias,saved.Agents[x.Key].Root,saved.Agents[x.Key].AllowCommands,saved.Agents[x.Key].AllowWrite,state=x.Value.VisibleState}),events=events.TakeLast(80)};
+ private object Snapshot()=>new {version=AppVersion.Current,windowsTheme=WindowsTheme(),screens=screens.Keys,icons=icons.Snapshot(),devices=saved.Devices,reachability=reachability.Snapshot(),vncServers,integrated=integratedViewer.Snapshot(connections.Values.Any(c=>c.IsReady)),profiles,keys,settings=saved.Settings,panel=new{visible=IsVisible&&Opacity>0,collapsing,revealing},viewer=viewerUpdates.Snapshot(),agents=agents.ToDictionary(x=>x.Key,x=>new{saved.Agents[x.Key].Alias,saved.Agents[x.Key].Root,saved.Agents[x.Key].AllowCommands,saved.Agents[x.Key].AllowWrite,state=x.Value.VisibleState,mcp=AgentClients.Status(x.Key)}),piClaude=new{folder=saved.Agents["claude"].PiFolder,name=PiClaudeName,autostart=saved.Agents["claude"].PiAutostart,status=piClaude,busy=piClaudeBusy},events=events.TakeLast(80)};
  // While the panel is hidden nobody sees the state, so it isn't serialised every tick; every way of showing it pushes first.
  private void Push(){if(!Dispatcher.CheckAccess()){Dispatcher.BeginInvoke(new Action(Push));return;}foreach(var profile in profiles){var connection=connections.GetValueOrDefault(profile.Alias);profile.State=waitingFor.ContainsKey(profile.Alias)?"waiting":connection?.State=="ready"?"connected":connection?.State??"disconnected";}if(ready&&IsVisible&&Opacity>0)web.CoreWebView2.PostWebMessageAsJson(Json.Encode(new {type="state",data=Snapshot()}));UpdateIcon();}
  private void Notice(string message){if(ready)web.CoreWebView2.PostWebMessageAsJson(Json.Encode(new {type="notice",message}));}
@@ -257,11 +260,24 @@ public sealed class RelayWindow : Window {
   case "openKeyFolder":Open("explorer.exe",Discovery.SshFolder);break;
   case "copyKey":var path=r.GetProperty("path").GetString();if(!keys.Any(k=>k.Path==path))throw new InvalidOperationException("Unbekannter öffentlicher Schlüssel");System.Windows.Clipboard.SetText(File.ReadAllText(path!));Notice("Öffentlicher Schlüssel kopiert.");break;
   case "addKey":var dialog=new Microsoft.Win32.OpenFileDialog{Filter=L("Öffentliche SSH-Schlüssel","Public SSH keys")+" (*.pub)|*.pub",InitialDirectory=Discovery.SshFolder};if(dialog.ShowDialog(this)==true){saved.AddedKeys.Add(dialog.FileName);Save();await Refresh();}break;
-  case "saveAgent":var id=AgentId(r);var config=Json.Decode<AgentConfig>(r.GetProperty("config").GetRawText())??throw new InvalidOperationException("Ungültiges Profil");if(!profiles.Any(p=>p.Alias==config.Alias)||!config.Root.StartsWith('/'))throw new InvalidOperationException("Bekannten SSH-Zugang und absoluten Ordner wählen");agents[id].Dispose();saved.Agents[id]=config;Save();Log(id+": Zugang zugeordnet");break;
+  case "saveAgent":var id=AgentId(r);var config=Json.Decode<AgentConfig>(r.GetProperty("config").GetRawText())??throw new InvalidOperationException("Ungültiges Profil");if(!profiles.Any(p=>p.Alias==config.Alias)||!config.Root.StartsWith('/'))throw new InvalidOperationException("Bekannten SSH-Zugang und absoluten Ordner wählen");agents[id].Dispose();var before=saved.Agents[id];config.PiFolder=before.PiFolder;config.PiName=before.PiName;config.PiAutostart=before.PiAutostart;saved.Agents[id]=config;Save();Log(id+": Zugang zugeordnet");break;
   case "connectAgent":var agentId=AgentId(r);var agentConfig=saved.Agents[agentId];var shared=await EnsureConnection(agentConfig.Alias);await shared.Request("list",new{path="."},agentConfig);agents[agentId].Bind(shared,agentConfig);Log(agentId+": Zugriff freigegeben über "+agentConfig.Alias);break;
   case "disconnectAgent":var stop=AgentId(r);agents[stop].Dispose();Log(stop+": Agent-Zugriff beendet; SSH bleibt verbunden");break;
+  case "mcpRegister":await AgentClients.Register();Log("Claude Code: Pi Relay als MCP-Server eingetragen");Notice(L("In Claude Code eingetragen. Eine neue Claude-Sitzung starten, damit sie den Pi sieht.","Added to Claude Code. Start a new Claude session so it sees the Pi."));Push();break;
+  case "mcpUnregister":await AgentClients.Unregister();Log("Claude Code: Pi-Relay-Eintrag entfernt");Notice(L("Aus Claude Code entfernt.","Removed from Claude Code."));Push();break;
+  case "piClaudeSave":{var c=saved.Agents["claude"];var folder=(r.GetProperty("folder").GetString()??"").Trim();if(folder!=""&&!folder.StartsWith('/'))throw new InvalidOperationException(L("Ordner auf dem Pi als absoluten Pfad angeben, z. B. /home/pi/Projekte.","Enter the Pi folder as an absolute path, e.g. /home/pi/projects."));var name=(r.GetProperty("name").GetString()??"").Trim();if(name!=""&&!System.Text.RegularExpressions.Regex.IsMatch(name,@"^[\p{L}\p{N}_ .\-]{1,60}$"))throw new InvalidOperationException(L("Sitzungsname: nur Buchstaben, Ziffern, Leerzeichen, Punkt und Bindestrich.","Session name: letters, digits, spaces, dots and dashes only."));c.PiFolder=folder;c.PiName=name;c.PiAutostart=r.GetProperty("autostart").GetBoolean();Save();Push();break;}
+  case "piClaudeCheck":await CheckPiClaude();break;
+  case "piClaudeStart":await StartPiClaude(false);break;
   case "copyMcp":var agent=AgentId(r);var exe=Environment.ProcessPath!;System.Windows.Clipboard.SetText(Json.Encode(new {command=exe,args=new[]{"--mcp",agent}}));Notice("MCP-Konfiguration kopiert. In deinem Agent-Client als lokalen STDIO-Server eintragen.");break;
  }}
+ // Tells an agent exactly what is missing, so it can tell the user instead of guessing.
+ private string StatusHint(string id,string state){
+  var c=saved.Agents[id];
+  if(c.Alias==""||c.Root=="")return "In Pi Relay ist für "+id+" noch kein SSH-Zugang und Projektordner gewählt.";
+  if(state is "disconnected" or "error")return "Zugriff ist nicht freigegeben. Der Benutzer klickt in Pi Relay bei "+(id=="claude"?"Claude":"Codex")+" auf „Zugriff freigeben“.";
+  if(state is "connecting" or "key")return "Pi Relay verbindet gerade; der Benutzer bestätigt eventuell seinen Sicherheitsschlüssel.";
+  return "Bereit. Lesen im Projektordner geht"+(c.AllowWrite?", Schreiben ist erlaubt":", Schreiben ist aus")+(c.AllowCommands?", Befehle sind erlaubt.":", Befehle sind aus.")+" Rechte ändert nur der Benutzer in Pi Relay.";
+ }
  private static string AgentId(JsonElement r){var id=r.GetProperty("agent").GetString();return id is "codex" or "claude"?id:throw new InvalidOperationException("Unbekannter Agent");}
  private static void Open(string exe,string argument){var info=new ProcessStartInfo(exe is "notepad.exe" or "explorer.exe"?Path.Combine(exe=="explorer.exe"?Environment.GetFolderPath(Environment.SpecialFolder.Windows):Environment.SystemDirectory,exe):exe){UseShellExecute=true};info.ArgumentList.Add(argument);Process.Start(info);}
  private async Task<SharedSession> EnsureConnection(string alias){
@@ -280,7 +296,7 @@ public sealed class RelayWindow : Window {
  private async Task<SharedSession> Authenticate(string alias,SharedSession session){
   if(authenticating)throw new InvalidOperationException("Eine Schlüsselbestätigung läuft bereits. Bitte zuerst diese Anmeldung abschließen.");
   authenticating=true;authenticatingSession=session;
-  try{await session.Connect();Log(alias+": verbunden · Terminal und freigegebene Agenten nutzen denselben Kanal");_=LoadDeviceFacts(alias,session);_=LoadVncServer(alias,session);return session;}
+  try{await session.Connect();Log(alias+": verbunden · Terminal und freigegebene Agenten nutzen denselben Kanal");_=LoadDeviceFacts(alias,session);_=LoadVncServer(alias,session);if(saved.Agents["claude"].Alias==alias)_=saved.Agents["claude"].PiAutostart?AutoStartPiClaude():CheckPiClaude();return session;}
   finally{authenticating=false;authenticatingSession=null;Push();}
  }
  private async Task WaitForPi(string alias,string host){
@@ -328,7 +344,7 @@ public sealed class RelayWindow : Window {
   Log(alias+": Externer VNC Viewer über bestehenden SSH-Kanal geöffnet");
  }
  private async Task PipeServer(){while(!lifetime.IsCancellationRequested){try{var pipe=new NamedPipeServerStream(Mcp.PipeName,PipeDirection.InOut,10,PipeTransmissionMode.Byte,PipeOptions.Asynchronous|PipeOptions.CurrentUserOnly);if(!Mcp.OwnedByCurrentUser(pipe)){pipe.Dispose();Log("MCP-Schnittstelle gesperrt: Eine fremde Pipe mit gleichem Namen existiert. Agenten bleiben getrennt.");await Task.Delay(30000,lifetime.Token);continue;}await pipe.WaitForConnectionAsync(lifetime.Token);_=ProcessPipe(pipe);}catch(OperationCanceledException){break;}catch{await Task.Delay(1000);}}}
- private async Task ProcessPipe(NamedPipeServerStream pipe){using(pipe){using var reader=new StreamReader(pipe,Encoding.UTF8,leaveOpen:true);using var writer=new StreamWriter(pipe,new UTF8Encoding(false),leaveOpen:true){AutoFlush=true};try{using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(50));var line=await reader.ReadLineAsync(timeout.Token)??throw new IOException("Leere Anfrage");if(line.Length>2000000)throw new IOException("Anfrage zu groß (über 2 MB)");using var doc=JsonDocument.Parse(line);var r=doc.RootElement;var id=AgentId(r);var tool=r.GetProperty("tool").GetString();var session=agents[id];session.MarkAttached();object? result;if(tool=="pi_status")result=new{agent=id,state=session.VisibleState,saved.Agents[id].Alias,saved.Agents[id].Root,saved.Agents[id].AllowCommands,saved.Agents[id].AllowWrite};else{var op=tool switch{"pi_list_files"=>"list","pi_read_file"=>"read","pi_write_file"=>"write","pi_run_command"=>"run",_=>throw new InvalidOperationException("Unbekanntes Werkzeug")};result=await session.Call(op,r.GetProperty("arguments"));}await writer.WriteLineAsync(Json.Encode(new{text=Json.Encode(result),isError=false}));}catch(Exception e){try{await writer.WriteLineAsync(Json.Encode(new{text=e.Message,isError=true}));}catch{}}}}
+ private async Task ProcessPipe(NamedPipeServerStream pipe){using(pipe){using var reader=new StreamReader(pipe,Encoding.UTF8,leaveOpen:true);using var writer=new StreamWriter(pipe,new UTF8Encoding(false),leaveOpen:true){AutoFlush=true};try{using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(50));var line=await reader.ReadLineAsync(timeout.Token)??throw new IOException("Leere Anfrage");if(line.Length>2000000)throw new IOException("Anfrage zu groß (über 2 MB)");using var doc=JsonDocument.Parse(line);var r=doc.RootElement;var id=AgentId(r);var tool=r.GetProperty("tool").GetString();var session=agents[id];session.MarkAttached();object? result;if(tool=="pi_status")result=new{agent=id,state=session.VisibleState,saved.Agents[id].Alias,saved.Agents[id].Root,read=true,saved.Agents[id].AllowWrite,saved.Agents[id].AllowCommands,hint=StatusHint(id,session.VisibleState)};else{var op=tool switch{"pi_list_files"=>"list","pi_read_file"=>"read","pi_write_file"=>"write","pi_run_command"=>"run",_=>throw new InvalidOperationException("Unbekanntes Werkzeug")};result=await session.Call(op,r.GetProperty("arguments"));}await writer.WriteLineAsync(Json.Encode(new{text=Json.Encode(result),isError=false}));}catch(Exception e){try{await writer.WriteLineAsync(Json.Encode(new{text=e.Message,isError=true}));}catch{}}}}
  // An activation renames files that running MCP clients still had mapped to "*.old-<stamp>". Once those
  // clients are gone the files are free; they are removed here instead of waiting for the next activation.
  private static void RemoveSwappedFiles(){
@@ -358,6 +374,31 @@ public sealed class RelayWindow : Window {
  // Tray menu in the app's look. The version line checks for updates on click and offers them one after another.
  // Native texts (tray menu, dialogs) follow the language chosen in the settings; the panel translates itself.
  private static string L(string de,string en)=>Lang.L(de,en);
+ private string PiClaudeName=>saved.Agents["claude"].PiName is {Length:>0} name?name:"Raspberry Pi";
+ private string PiClaudeFolder=>saved.Agents["claude"].PiFolder is {Length:>0} folder?folder:saved.Agents["claude"].Root;
+ // Read-only: is Claude Code with Remote Control running on the Pi? Only over an SSH access that is already connected.
+ private async Task CheckPiClaude(){
+  var alias=saved.Agents["claude"].Alias;
+  if(alias==""||!connections.TryGetValue(alias,out var session)||!session.IsReady){piClaude=null;Push();return;}
+  try{piClaude=await session.Request("pi_claude_status");}catch(Exception e){piClaude=new{error=e.Message};}
+  Push();
+ }
+ // Starts Claude Code on the Pi in a tmux session that outlives the connection; never a second one.
+ private async Task StartPiClaude(bool automatic){
+  var config=saved.Agents["claude"];
+  if(config.Alias=="")throw new InvalidOperationException(L("Zuerst bei Claude einen SSH-Zugang wählen.","Choose an SSH access for Claude first."));
+  var folder=PiClaudeFolder;
+  if(!folder.StartsWith('/'))throw new InvalidOperationException(L("Zuerst einen Ordner auf dem Pi wählen.","Choose a folder on the Pi first."));
+  piClaudeBusy=true;Push();
+  try{
+   var session=await EnsureConnection(config.Alias);
+   var result=await session.Request("pi_claude_start",new{folder,name=PiClaudeName});
+   var started=result.GetProperty("started").GetBoolean();
+   Log(started?"Claude auf dem Pi gestartet: „"+PiClaudeName+"“ in "+folder:"Claude auf dem Pi läuft bereits");
+   if(!automatic)Notice(started?L("Claude läuft auf dem Pi. In der Claude-App erscheint gleich die Sitzung „","Claude is running on the Pi. The session “")+PiClaudeName+L("“.","” will show up in the Claude app shortly."):L("Claude läuft auf dem Pi bereits.","Claude is already running on the Pi."));
+  }finally{piClaudeBusy=false;await CheckPiClaude();}
+ }
+ private async Task AutoStartPiClaude(){try{await StartPiClaude(true);}catch(Exception e){Log("Claude auf dem Pi nicht gestartet: "+e.Message);}}
  private void BuildTrayMenu(){
   var previous=tray.ContextMenuStrip;
   var menu=TrayMenu.Create();

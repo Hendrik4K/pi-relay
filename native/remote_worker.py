@@ -1,5 +1,5 @@
 """One SSH transport: scoped agent tools, an interactive PTY and loopback VNC."""
-import base64, itertools, json, os, re, signal, socket, stat, subprocess, sys, threading, unicodedata
+import base64, itertools, json, os, re, shlex, shutil, signal, socket, stat, subprocess, sys, threading, time, unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -192,6 +192,58 @@ def inbox_cancel(args):
     token = str(args.get('token', ''))
     if re.fullmatch(r'[0-9a-f]{32}', token): (inbox_folder() / ('.' + token + '.part')).unlink(missing_ok=True)
     return {}
+
+# Claude Code on the Pi with Remote Control, started only when the user clicks in Pi Relay. It runs in a
+# tmux session so it outlives this connection; nothing is installed or configured on the Pi.
+PI_CLAUDE_SESSION = 'pi-relay-claude'
+
+def pi_claude_tools():
+    home = Path.home()
+    search = os.pathsep.join([os.environ.get('PATH', ''), str(home / '.local/bin'), str(home / '.npm-global/bin'),
+                              str(home / '.claude/local'), '/usr/local/bin', '/usr/bin', '/bin'])
+    return shutil.which('claude', path=search), shutil.which('tmux', path=search), search
+
+def quiet(command, seconds=10):
+    try: return subprocess.run(command, capture_output=True, text=True, timeout=seconds, stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError): return None
+
+def pi_claude_running(tmux):
+    if tmux and (done := quiet([tmux, 'has-session', '-t', PI_CLAUDE_SESSION])) and done.returncode == 0: return True
+    # Also one started by hand with --remote-control (pgrep never lists itself).
+    done = quiet(['pgrep', '-u', str(os.getuid()), '-f', 'claude.*--remote-control'])
+    return bool(done and done.returncode == 0)
+
+def pi_claude_status(args=None):
+    claude, tmux, _ = pi_claude_tools()
+    running = pi_claude_running(tmux)
+    remote = None
+    if claude and not running:
+        done = quiet([claude, '--help'], 25)
+        if done and done.returncode == 0: remote = '--remote-control' in done.stdout
+    return {'running': running, 'claude': bool(claude), 'tmux': bool(tmux), 'remoteControl': remote}
+
+def pi_claude_start(args):
+    folder = Path(str(args.get('folder', '')).strip()).expanduser()
+    name = str(args.get('name', '')).strip()
+    if not re.fullmatch(r'[\w .\-]{1,60}', name): raise ValueError('Ungültiger Sitzungsname')
+    if not folder.is_absolute() or not folder.is_dir(): raise ValueError(f'Ordner auf dem Pi nicht gefunden: {folder}')
+    claude, tmux, search = pi_claude_tools()
+    if pi_claude_running(tmux): return {'running': True, 'started': False}
+    if not claude: raise ValueError('Claude Code ist auf dem Pi nicht installiert (Befehl „claude“ nicht gefunden).')
+    if not tmux: raise ValueError('tmux fehlt auf dem Pi. Installieren mit: sudo apt install tmux')
+    done = quiet([claude, '--help'], 25)
+    if done and done.returncode == 0 and '--remote-control' not in done.stdout:
+        raise ValueError('Diese Claude-Version auf dem Pi kennt Remote Control noch nicht. Auf dem Pi „claude update“ ausführen.')
+    # Continue the folder's last conversation if there is one (Claude keeps them under this name).
+    project = Path.home() / '.claude' / 'projects' / re.sub(r'[^A-Za-z0-9]', '-', str(folder))
+    command = [claude] + (['--continue'] if project.is_dir() else []) + ['--remote-control', name]
+    done = quiet([tmux, 'new-session', '-d', '-s', PI_CLAUDE_SESSION, '-c', str(folder), '-e', 'PATH=' + search, shlex.join(command)])
+    if not done or done.returncode != 0:
+        raise ValueError('tmux konnte die Sitzung nicht starten: ' + ((done.stderr.strip() if done else '') or 'unbekannter Fehler')[:300])
+    time.sleep(4)
+    if not pi_claude_running(tmux):
+        raise ValueError('Claude hat sich gleich wieder beendet. Im Pi-Terminal einmal „claude“ starten und anmelden, dann erneut versuchen.')
+    return {'running': True, 'started': True}
 
 # Read-only facts for the tray header: board model, RAM and the system drive.
 def device_info():
@@ -480,6 +532,8 @@ class Broker:
             if sock: sock.close()
             return {}
         if op == 'device_info': return device_info()
+        if op == 'pi_claude_status': return pi_claude_status()
+        if op == 'pi_claude_start': return pi_claude_start(args)
         if op == 'screen_info': return screen_info()
         if op == 'vnc_server_info': return vnc_server_info()
         if op == 'audio_status': return self.mic.status()
@@ -558,7 +612,7 @@ def main():
             op = request.get('op')
             if op == 'tcp_send': broker.send_input(request.get('args', {}))
             elif op in ('run', 'list', 'read'): agents.submit(respond, request)
-            elif op in ('tcp_open', 'audio_status', 'vnc_server_info', 'device_info', 'screen_info'): control.submit(respond, request)
+            elif op in ('tcp_open', 'audio_status', 'vnc_server_info', 'device_info', 'screen_info', 'pi_claude_status', 'pi_claude_start'): control.submit(respond, request)
             else: respond(request)
     finally:
         broker.close()

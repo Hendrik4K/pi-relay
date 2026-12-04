@@ -54,7 +54,7 @@ Pi Relay ist eine unkomplizierte Brücke zu deinem Raspberry Pi ohne Monitor. HD
 - **Maus, Tastatur und Mikrofon**<br>Nutze Maus, Tastatur und Mikrofon deines Windows-Rechners, ohne irgendwas an den Pi anschließen zu müssen.
 - **Dateien und Zwischenablage**<br>Zieh Dateien per Drag & Drop ins Fenster, schon liegen sie auf dem Pi-Desktop. Copy & Paste klappt in beide Richtungen, und mit „An Pi“ schickst du das zuletzt Kopierte jederzeit nochmal rüber.
 - **Terminal mit einem Klick**<br>Der Knopf `>_` neben deinem Zugang öffnet ein echtes SSH-Terminal auf deinem Pi.
-- **KI-Agenten direkt auf dem Pi**<br>Codex (ChatGPT) oder Claude arbeiten in einem Projektordner, den du freigibst. Lesen geht, Dateien ändern und Befehle knipst du einzeln an.
+- **KI-Agenten direkt auf dem Pi**<br>Codex (ChatGPT) oder Claude arbeiten in einem Projektordner, den du freigibst. Lesen geht, Dateien ändern und Befehle knipst du einzeln an. Mit einem Klick trägst du Pi Relay in Claude Code ein, mit einem weiteren startest du Claude direkt auf dem Pi mit Remote Control.
 - **Schlüssel und eigene Bilder**<br>SSH-Schlüssel verwaltest du direkt in der App, YubiKey & Co. funktionieren. Bleib etwa 5 Sekunden mit der Maus auf dem Pi, Codex oder Claude, dann „PNG ändern“ klicken und dein Bild einsetzen.
 - **Sprache**<br>Deutsch und Englisch, umschaltbar mit einem Klick in den Einstellungen.
 - **Dezent und Plug & Play**<br>Pi Relay wartet unauffällig in der Taskleiste und ist mit einem Klick da.
@@ -188,7 +188,10 @@ Nein. Der VNC-Server lauscht nur auf dem Pi selbst, das Bild läuft durch deine 
 Ja. Jeder Schlüssel, den dein Windows-SSH-Client nutzen kann, funktioniert, auch `ed25519-sk`-Schlüssel auf einem YubiKey.
 
 **Können Claude oder Codex auf dem Pi arbeiten?**<br>
-Ja, in einem Projektordner, den du freigibst. Lesen geht, Dateien ändern und Befehle knipst du einzeln an.
+Ja, in einem Projektordner, den du freigibst. Lesen geht, Dateien ändern und Befehle knipst du einzeln an. Im Claude-Fenster trägt „In Claude Code eintragen“ Pi Relay ein, damit Chats auf deinem PC den Ordner nutzen können.
+
+**Kann ich Claude Code auf dem Pi von Windows aus starten?**<br>
+Ja. „Claude auf dem Pi starten“ startet Claude Code dort mit Remote Control in einer tmux-Sitzung, die das Trennen übersteht, und es erscheint in der Claude-App. Eine zweite Sitzung startet es nie, und auf dem Pi wird nichts installiert (tmux muss vorhanden sein).
 
 </details>
 
