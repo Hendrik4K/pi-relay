@@ -14,4 +14,10 @@ $taskBlocked=@(Get-ChildItem -LiteralPath $taskRelease -Recurse -File | Where-Ob
 if($taskBlocked.Count){throw 'Unerwartete Benutzerdaten oder Viewer-Dateien im Release. Installer wurde nicht gebaut.'}
 & $Compiler ('/DReleaseDir='+$taskRelease) ('/DAppVersion='+$Version) (Join-Path $PSScriptRoot 'installer\PiRelay.iss')
 if($LASTEXITCODE -ne 0){throw 'Installer-Build fehlgeschlagen.'}
+# Keep the three newest installers; older ones go to the recycle bin (each is about 55 MB).
+$taskOld=@(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'artifacts') -File -Filter 'PiRelay-Setup-*-x64.exe' | Where-Object { $_.Name -match '^PiRelay-Setup-\d+\.\d+\.\d+(\.\d+)?-x64\.exe$' } | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3)
+if($taskOld.Count){
+    Add-Type -AssemblyName Microsoft.VisualBasic
+    foreach($taskFile in $taskOld){ try { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($taskFile.FullName,'OnlyErrorDialogs','SendToRecycleBin') } catch { Write-Warning "Alter Installer nicht entfernt: $($taskFile.Name)" } }
+}
 Get-FileHash -LiteralPath (Join-Path $PSScriptRoot "artifacts\PiRelay-Setup-$Version-x64.exe") -Algorithm SHA256
