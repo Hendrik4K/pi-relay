@@ -17,7 +17,7 @@ Die Anleitung passt auf einen Bierdeckel: herunterladen, SSH-Schlüssel angeben 
 <details>
 <summary><b>🚀 Schnellstart</b></summary>
 
-1. Den Installer unter **Releases** (rechts) herunterladen und starten. Er installiert nur für dich, ohne Adminrechte. Meldet Windows SmartScreen „Der Computer wurde durch Windows geschützt“: **Weitere Informationen → Trotzdem ausführen** (der Installer ist nicht code-signiert).
+1. Den Installer über den blauen Download-Knopf oben (oder unter **Releases** rechts) herunterladen und starten. Er installiert nur für dich, ohne Adminrechte. Meldet Windows SmartScreen „Der Computer wurde durch Windows geschützt“: **Weitere Informationen → Trotzdem ausführen** (der Installer ist nicht code-signiert).
 2. Deinen Pi wie unter **Voraussetzungen** in die SSH-Konfiguration eintragen.
 3. Auf die Himbeere unten rechts in der Taskleiste klicken, deinen Zugang anklicken und den Sicherheitsschlüssel bestätigen.
 4. Bildschirm-Symbol für den Pi-Desktop, `>_` für das Terminal. Fertig.
@@ -36,7 +36,7 @@ Prüfe zuerst nur und frag mich vor jeder Änderung:
 7. Sag mir am Ende, wie ich Pi Relay über die Himbeere in der Taskleiste öffne und mich verbinde.
 ```
 
-**Selbst bauen (für Bastler):** Du brauchst das .NET 10 SDK, Node.js 22 oder neuer und für den Installer Inno Setup 6. Dann im Projektordner:
+**Selbst bauen (für Bastler):** Du brauchst das .NET 10 SDK, Node.js 22 oder neuer und für den Installer Inno Setup 6 oder 7. Dann im Projektordner:
 
 ```bash
 npm ci

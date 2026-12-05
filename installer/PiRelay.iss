@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "26.12.05"
+  #define AppVersion "26.12.05.3"
 #endif
 #ifndef ReleaseDir
   #define ReleaseDir "..\release-next"
@@ -51,12 +51,36 @@ german.StartMenuEntry=Eintrag im Startmenü (damit die Windows-Suche Pi Relay fi
 english.StartMenuEntry=Start menu entry (so Windows search finds Pi Relay)
 german.DesktopIcon=Symbol auf dem Desktop
 english.DesktopIcon=Desktop icon
+german.ViewerTask=Portablen TigerVNC Viewer automatisch einrichten (Download)
+english.ViewerTask=Set up the portable TigerVNC Viewer automatically (download)
+german.OpenApp=Pi Relay öffnen
+english.OpenApp=Open Pi Relay
+german.ProfileOnlyDir=Bitte einen Ordner in deinem Benutzerprofil wählen, zum Beispiel %1. Ordner wie C:\PiRelay könnten andere Konten dieses PCs verändern.
+english.ProfileOnlyDir=Please choose a folder inside your user profile, for example %1. Folders such as C:\PiRelay could be changed by other accounts on this PC.
+german.ProfileOnlyInstall=Pi Relay wird nur in deinem Benutzerprofil installiert (%1).
+english.ProfileOnlyInstall=Pi Relay installs only inside your user profile (%1).
+german.SshConfigFound=Deine vorhandene SSH-Konfiguration wurde gefunden.
+english.SshConfigFound=Your existing SSH configuration was found.
+german.SshConfigLater=SSH-Profile kannst du nach der Installation in Pi Relay einrichten.
+english.SshConfigLater=You can set up SSH profiles in Pi Relay after installing.
+german.SshPageTitle=Deine SSH-Zugänge
+english.SshPageTitle=Your SSH access
+german.SshPageSubtitle=Vorhandene Schlüssel weiterverwenden
+english.SshPageSubtitle=Keep using your existing keys
+german.SshKeysFound=%1 öffentliche Schlüssel gefunden in:
+english.SshKeysFound=%1 public keys found in:
+german.SshPageText=Pi Relay liest deine vorhandenen Profile und öffentlichen Schlüssel beim Start. Private Schlüssel und Hardware-Schlüssel bleiben an ihrem bisherigen Ort.%n%nEinstellungen bleiben bei Updates erhalten. Bei einer neuen Einrichtung kann Setup den portablen TigerVNC Viewer optional herunterladen. Eigene Viewer sind über die erweiterten Optionen verfügbar. Microsoft Edge WebView2 und Windows OpenSSH werden benötigt.
+english.SshPageText=Pi Relay reads your existing profiles and public keys when it starts. Private keys and hardware keys stay where they are.%n%nSettings are kept across updates. On a new setup, Setup can download the portable TigerVNC Viewer for you. Your own viewer can be chosen under the advanced options. Microsoft Edge WebView2 and Windows OpenSSH are required.
+german.ViewerProgress=Portablen Viewer herunterladen und prüfen ...
+english.ViewerProgress=Downloading and checking the portable viewer ...
+german.ViewerFailed=Pi Relay wurde installiert. Der Viewer konnte noch nicht eingerichtet werden. Du kannst die Einrichtung später im Pi-Bildschirm-Menü erneut starten.
+english.ViewerFailed=Pi Relay is installed. The viewer could not be set up yet. You can start the setup again later from the Pi screen menu.
 
 [Tasks]
 Name: "startmenu"; Description: "{cm:StartMenuEntry}"
 Name: "desktopicon"; Description: "{cm:DesktopIcon}"
 #ifndef SmokeTest
-Name: "viewer"; Description: "Portablen TigerVNC Viewer automatisch einrichten (Download)"; Check: IsFreshSetup
+Name: "viewer"; Description: "{cm:ViewerTask}"; Check: IsFreshSetup
 #endif
 
 [Files]
@@ -79,7 +103,7 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\PiRelay
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "PiRelay"; ValueData: """{app}\release\PiRelay.exe"""; Check: HasAutostart; Flags: uninsdeletevalue
 
 [Run]
-Filename: "{app}\release\PiRelay.exe"; Description: "Pi Relay öffnen"; WorkingDir: "{app}\release"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\release\PiRelay.exe"; Description: "{cm:OpenApp}"; WorkingDir: "{app}\release"; Flags: nowait postinstall skipifsilent
 #endif
 
 [Code]
@@ -127,7 +151,7 @@ function NextButtonClick(CurPageID: Integer): Boolean;
 begin
   Result := True;
   if (CurPageID = wpSelectDir) and not InsideProfile(WizardDirValue) then begin
-    MsgBox('Bitte einen Ordner in deinem Benutzerprofil wählen, zum Beispiel ' + ExpandConstant('{localappdata}\Programs\Pi Relay') + '. Ordner wie C:\PiRelay könnten andere Konten dieses PCs verändern.', mbError, MB_OK);
+    MsgBox(FmtMessage(CustomMessage('ProfileOnlyDir'), [ExpandConstant('{localappdata}\Programs\Pi Relay')]), mbError, MB_OK);
     Result := False;
   end;
 end;
@@ -135,7 +159,7 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   if InsideProfile(ExpandConstant('{app}')) then Result := ''
-  else Result := 'Pi Relay wird nur in deinem Benutzerprofil installiert (' + ExpandConstant('{%USERPROFILE}') + ').';
+  else Result := FmtMessage(CustomMessage('ProfileOnlyInstall'), [ExpandConstant('{%USERPROFILE}')]);
 end;
 
 procedure InitializeWizard;
@@ -152,12 +176,11 @@ begin
       FindClose(Found);
     end;
   end;
-  if FileExists(Folder + '\config') then ProfileInfo := 'Deine vorhandene SSH-Konfiguration wurde gefunden.'
-  else ProfileInfo := 'SSH-Profile kannst du nach der Installation in Pi Relay einrichten.';
-  Page := CreateOutputMsgPage(wpSelectDir, 'Deine SSH-Zugänge', 'Vorhandene Schlüssel weiterverwenden',
-    ProfileInfo + #13#10#13#10 + IntToStr(Count) + ' öffentliche Schlüssel gefunden in:' + #13#10 + Folder + #13#10#13#10 +
-    'Pi Relay liest deine vorhandenen Profile und öffentlichen Schlüssel beim Start. Private Schlüssel und Hardware-Schlüssel bleiben an ihrem bisherigen Ort.' + #13#10#13#10 +
-    'Einstellungen bleiben bei Updates erhalten. Bei einer neuen Einrichtung kann Setup den portablen TigerVNC Viewer optional herunterladen. Eigene Viewer sind über die erweiterten Optionen verfügbar. Microsoft Edge WebView2 und Windows OpenSSH werden benötigt.');
+  if FileExists(Folder + '\config') then ProfileInfo := CustomMessage('SshConfigFound')
+  else ProfileInfo := CustomMessage('SshConfigLater');
+  Page := CreateOutputMsgPage(wpSelectDir, CustomMessage('SshPageTitle'), CustomMessage('SshPageSubtitle'),
+    ProfileInfo + #13#10#13#10 + FmtMessage(CustomMessage('SshKeysFound'), [IntToStr(Count)]) + #13#10 + Folder + #13#10#13#10 +
+    CustomMessage('SshPageText'));
 end;
 
 #ifndef SmokeTest
@@ -165,12 +188,12 @@ procedure CurStepChanged(CurStep: TSetupStep);
 var ExitCode: Integer; Success: Boolean;
 begin
   if (CurStep = ssPostInstall) and WizardIsTaskSelected('viewer') then begin
-    WizardForm.StatusLabel.Caption := 'Portablen Viewer herunterladen und prüfen ...';
+    WizardForm.StatusLabel.Caption := CustomMessage('ViewerProgress');
     Success := Exec(ExpandConstant('{app}\release\PiRelay.exe'), '--viewer-install',
       ExpandConstant('{app}\release'), SW_HIDE, ewWaitUntilTerminated, ExitCode);
     if (not Success) or (ExitCode <> 0) then begin
       Log('Automatische Viewer-Einrichtung fehlgeschlagen; Pi Relay bleibt installiert.');
-      if not WizardSilent then MsgBox('Pi Relay wurde installiert. Der Viewer konnte noch nicht eingerichtet werden. Du kannst die Einrichtung später im Pi-Bildschirm-Menü erneut starten.', mbInformation, MB_OK);
+      if not WizardSilent then MsgBox(CustomMessage('ViewerFailed'), mbInformation, MB_OK);
     end;
   end;
 end;

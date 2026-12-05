@@ -28,7 +28,7 @@ public sealed class ScreenWindow : Window {
  public ScreenWindow(string alias,Func<Task<SharedSession>> ensure,Func<UiSettings>? settings=null,Action<string>? log=null){
   this.log=log??(_=>{});
   this.settings=settings??(()=>new UiSettings());
-  bridge=new(alias,ensure,Post,PostData);
+  bridge=new(alias,ensure,Post,DeliverData);
   mic=new(ensure,Post);
   Title=WindowTitle();var area=SystemParameters.WorkArea;Width=Math.Min(1280,area.Width*.9);Height=Math.Min(840,area.Height*.9);MinWidth=480;MinHeight=320;WindowStartupLocation=WindowStartupLocation.CenterScreen;
   Background=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(23,21,26));Content=web;
@@ -53,16 +53,36 @@ public sealed class ScreenWindow : Window {
  // Screen bytes reach the renderer as shared memory: no base64, no JSON. The page copies them and
  // releases the buffer; closing our side right after posting does not affect the page's copy.
  private bool sharedBuffers=true;
- private void PostData(byte[] chunk){
-  if(!Dispatcher.CheckAccess()){Dispatcher.BeginInvoke(new Action(()=>PostData(chunk)));return;}
-  if(!ready||finished)return;
+ private bool PostData(byte[] chunk){
+  if(!ready||finished)return false;
   if(sharedBuffers)try{
    using var shared=web.CoreWebView2.Environment.CreateSharedBuffer((ulong)chunk.Length);
    System.Runtime.InteropServices.Marshal.Copy(chunk,0,shared.Buffer,chunk.Length);
    web.CoreWebView2.PostSharedBufferToScript(shared,CoreWebView2SharedBufferAccess.ReadOnly,"{\"type\":\"screenData\"}");
-   return;
+   return true;
   }catch(Exception e) when(e is NotImplementedException or NotSupportedException or System.Runtime.InteropServices.COMException or InvalidCastException){sharedBuffers=false;}
   Post(new{type="screenData",data=Convert.ToBase64String(chunk)});
+  return true;
+ }
+ // Flow control: at most this much screen data is on its way to the page before it confirms it has
+ // processed it (screenAck). If the renderer falls behind, the stream waits instead of queueing up; the
+ // Pi's VNC server notices the slower reads and sends fewer, fresher frames.
+ private const long InFlightLimit=4L<<20;
+ private long inFlight;
+ private TaskCompletionSource ackArrived=new(TaskCreationOptions.RunContinuationsAsynchronously);
+ private async Task DeliverData(byte[] chunk){
+  while(Interlocked.Read(ref inFlight)>InFlightLimit&&!finished){
+   var wait=Volatile.Read(ref ackArrived).Task;
+   if(Interlocked.Read(ref inFlight)<=InFlightLimit)break;
+   // A page that stopped confirming (reload, hang) must never freeze the stream for good.
+   if(await Task.WhenAny(wait,Task.Delay(2000))!=wait){Interlocked.Exchange(ref inFlight,0);break;}
+  }
+  Interlocked.Add(ref inFlight,chunk.Length);
+  if(!await Dispatcher.InvokeAsync(()=>PostData(chunk)))Interlocked.Add(ref inFlight,-chunk.Length);
+ }
+ private void Acknowledge(long bytes){
+  if(Interlocked.Add(ref inFlight,-bytes)<0)Interlocked.Exchange(ref inFlight,0);
+  Interlocked.Exchange(ref ackArrived,new(TaskCreationOptions.RunContinuationsAsynchronously)).TrySetResult();
  }
  private async Task Initialize(){try{
   var environment=await CoreWebView2Environment.CreateAsync(null,DataFolder,EnvironmentOptions());
@@ -82,8 +102,9 @@ public sealed class ScreenWindow : Window {
  }catch(Exception e){System.Windows.MessageBox.Show(e.Message,Lang.L("Pi Relay Bildschirm","Pi Relay screen"));Close();}}
  private async Task Handle(string json){using var document=JsonDocument.Parse(json);var r=document.RootElement;switch(r.GetProperty("action").GetString()){
   // A renderer reload restarts the RFB handshake on a fresh tunnel, but only the first load connects by itself.
-  case "screenReady":ready=true;var first=!initialized;initialized=true;if(!first)bridge.Close("Ansicht neu geladen. Erneut verbinden.");Post(new{type="screenInit",alias=Alias,version=AppVersion.Current,autoConnect=first,fullscreen,showFps=settings().ShowFps,language=settings().Language});break;
-  case "screenOpen":await bridge.Open(r.TryGetProperty("auto",out var auto)&&auto.GetBoolean());break;
+  case "screenReady":ready=true;Interlocked.Exchange(ref inFlight,0);var first=!initialized;initialized=true;if(!first)bridge.Close("Ansicht neu geladen. Erneut verbinden.");Post(new{type="screenInit",alias=Alias,version=AppVersion.Current,autoConnect=first,fullscreen,showFps=settings().ShowFps,language=settings().Language});break;
+  case "screenAck":Acknowledge(r.GetProperty("bytes").GetInt64());break;
+  case "screenOpen":Interlocked.Exchange(ref inFlight,0);await bridge.Open(r.TryGetProperty("auto",out var auto)&&auto.GetBoolean());break;
   case "screenSend":var data=Convert.FromBase64String(r.GetProperty("data").GetString()??"");if(data.Length>65536)throw new IOException("Datenblock zu groß");bridge.Send(data);break;
   case "screenDisconnect":bridge.Close();break;
   case "micStart":try{await mic.Start();}catch(Exception e){Post(new{type="micState",state="error",message=e.Message});}break;
@@ -113,8 +134,9 @@ public sealed class ScreenWindow : Window {
    var inFront=IsActive||DateTime.UtcNow-deactivated<TimeSpan.FromSeconds(1);
    var allowed=inFront&&(manual||settings().ClipboardToPi);var hidden=!manual&&allowed&&PrivateClipboard();var text=allowed&&!hidden?ReadClipboard():"";
    var tooBig=text.Length>ClipboardLimit;if(tooBig)text="";
-   // Only the decision and the length are logged, never the content.
-   log("Zwischenablage → Pi ("+(manual?"„An Pi“":"automatisch")+"): "+(!inFront?"übersprungen, Fenster nicht im Vordergrund":!allowed?"aus (Einstellung)":hidden?"übersprungen, vertraulich markiert":tooBig?"übersprungen, größer als 1 MiB":text==""?"kein Text in der Windows-Zwischenablage":"übergeben, "+text.Length+" Zeichen"));
+   // Only the decision and the length are logged, never the content. An automatic sync with nothing to hand
+   // over (no text in the Windows clipboard) is routine and not logged.
+   if(manual||!(allowed&&!hidden&&!tooBig&&text==""))log("Zwischenablage → Pi ("+(manual?"„An Pi“":"automatisch")+"): "+(!inFront?"übersprungen, Fenster nicht im Vordergrund":!allowed?"aus (Einstellung)":hidden?"übersprungen, vertraulich markiert":tooBig?"übersprungen, größer als 1 MiB":text==""?"kein Text in der Windows-Zwischenablage":"übergeben, "+text.Length+" Zeichen"));
    if(tooBig&&manual)Post(new{type="screenNotice",message="Die Windows-Zwischenablage ist größer als 1 MiB und wird nicht übertragen."});
    Post(new{type="screenClipboardText",text,reason=why});break;}
  }}

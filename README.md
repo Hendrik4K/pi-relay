@@ -17,7 +17,7 @@ The manual fits on a beer mat: download, point it at your SSH key (a YubiKey is 
 <details>
 <summary><b>🚀 Quickstart</b></summary>
 
-1. Download the installer under **Releases** (on the right) and run it. It installs for you only, no admin rights. If Windows SmartScreen says "Windows protected your PC": **More info → Run anyway** (the installer isn't code-signed).
+1. Download the installer with the blue download button at the top (or under **Releases** on the right) and run it. It installs for you only, no admin rights. If Windows SmartScreen says "Windows protected your PC": **More info → Run anyway** (the installer isn't code-signed).
 2. Add your Pi to the SSH configuration as shown under **Requirements**.
 3. Click the raspberry in the bottom-right taskbar, click your access and confirm your security key.
 4. Screen icon for the Pi desktop, `>_` for the terminal. Done.
@@ -36,7 +36,7 @@ Check first and ask me before every change:
 7. Finally tell me how to open Pi Relay from the raspberry in the taskbar and connect.
 ```
 
-**Build it yourself (for tinkerers):** you need the .NET 10 SDK, Node.js 22 or newer and, for the installer, Inno Setup 6. Then, in the project folder:
+**Build it yourself (for tinkerers):** you need the .NET 10 SDK, Node.js 22 or newer and, for the installer, Inno Setup 6 or 7. Then, in the project folder:
 
 ```bash
 npm ci

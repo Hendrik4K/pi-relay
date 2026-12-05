@@ -90,7 +90,11 @@ public sealed class VersionItem:Forms.ToolStripMenuItem {
  public static TimeSpan SlideTime=>TimeSpan.FromMilliseconds(OutMs+InMs);
  private Rectangle UpdateButton=>new(TrayMenu.VisibleWidth(this)-40,(Height-1-26)/2,26,26);
  // Only a left click on the button starts an update; a right click or a click on the text never does.
- protected override void OnMouseUp(Forms.MouseEventArgs e){if(ShowUpdate&&e.Button==Forms.MouseButtons.Left&&UpdateButton.Contains(e.Location)){UpdateClicked?.Invoke();return;}base.OnMouseUp(e);}
+ // Decided on mouse down: WinForms raises Click before MouseUp, and the Click handler (update check) hides
+ // the button at once, so a check on mouse up never saw it.
+ private bool buttonPressed;
+ protected override void OnMouseDown(Forms.MouseEventArgs e){buttonPressed=ShowUpdate&&e.Button==Forms.MouseButtons.Left&&UpdateButton.Contains(e.Location);base.OnMouseDown(e);}
+ protected override void OnClick(EventArgs e){if(buttonPressed){buttonPressed=false;UpdateClicked?.Invoke();return;}base.OnClick(e);}
  protected override void OnPaint(Forms.PaintEventArgs e){
   var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;g.TextRenderingHint=System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
   g.Clear(TrayMenu.Surface);var w=TrayMenu.VisibleWidth(this);

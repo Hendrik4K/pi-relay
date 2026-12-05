@@ -169,7 +169,7 @@ export function ScreenView(){
   // that show a change. (Counting flips alone gave ~200/s, since every small cursor update ends in a flip.)
   try{const display=client._display,flip=display.flip.bind(display);display.flip=(...a)=>{changed.current=true;return flip(...a);};}catch{}
   client.scaleViewport=scaleRef.current==='fit';client.resizeSession=false;client.clipViewport=false;client.focusOnClick=true;client.showDotCursor=true;client.background='#17151a';client.qualityLevel=qualityRef.current;client.compressionLevel=2;
-  client.addEventListener('connect',()=>{if(rfb.current!==client)return;setWaitSeconds(0);setRetrying(0);setStatus('connected');statusRef.current='connected';setMessage('');client.focus();setTimeout(requestFit,120);send('screenInfo');micRef.current.resume();if(share.current)send('screenClipboardRead',{reason:'sync'});
+  client.addEventListener('connect',()=>{if(rfb.current!==client)return;setWaitSeconds(0);setRetrying(0);setStatus('connected');statusRef.current='connected';setMessage('');client.focus();if(share.current)send('screenClipboardRead',{reason:'sync'});setTimeout(requestFit,120);send('screenInfo');micRef.current.resume();if(share.current)send('screenClipboardRead',{reason:'sync'});
    clearTimeout(retry.current.steady);retry.current.steady=setTimeout(()=>{retry.current.attempt=0;},10000);});
   client.addEventListener('disconnect',e=>{if(rfb.current!==client&&rfb.current!==null)return;rfb.current=null;channel.current=null;clearTimeout(retry.current.steady);setStatus(current=>current==='error'?'error':e.detail.clean?'disconnected':'error');setMessage(current=>current||(e.detail.clean?'Bildschirmverbindung getrennt. Die SSH-Verbindung bleibt bestehen.':'Die Bildschirmverbindung wurde unterbrochen.'));});
   client.addEventListener('credentialsrequired',e=>{setNeeds(e.detail.types||['password']);setStatus('credentials');});
@@ -219,11 +219,16 @@ export function ScreenView(){
 
  useEffect(()=>{
   if(!bridge)return;
+  // Confirms processed screen bytes to the host (flow control, see ScreenWindow.DeliverData). noVNC handles
+  // each block synchronously in receive(), so "received" here means "processed". Small amounts are gathered.
+  let unconfirmed=0,ackTimer=0;
+  const flushAck=()=>{clearTimeout(ackTimer);ackTimer=0;if(unconfirmed){send('screenAck',{bytes:unconfirmed});unconfirmed=0;}};
+  const ack=n=>{unconfirmed+=n;if(unconfirmed>=262144)flushAck();else if(!ackTimer)ackTimer=setTimeout(flushAck,15);};
   const receive=e=>{const m=e.data;switch(m.type){
    case 'screenInit':setLanguage(m.language);setMeta(v=>({...v,version:m.version||''}));setShowFps(Boolean(m.showFps));setFullscreen(Boolean(m.fullscreen));if(m.autoConnect)connect();else{setStatus('disconnected');setMessage('Ansicht neu geladen. Mit „Verbinden“ den Bildschirm erneut öffnen.');}break;
    case 'screenState':setStatus(s=>s==='credentials'?s:'connecting');setWaitSeconds(m.state==='waiting'?m.seconds||1:0);break;
    case 'screenOpened':channel.current?.opened();break;
-   case 'screenData':channel.current?.receive(fromBase64(m.data));break;
+   case 'screenData':{const bytes=fromBase64(m.data);channel.current?.receive(bytes);ack(bytes.length);break;}
    case 'screenInfo':setMeta(v=>({...v,os:m.info?.os||'',host:m.info?.host||'',server:m.info?.server||''}));break;
    case 'micState':micRef.current.onState(m);break;
    case 'screenClosed':setWaitSeconds(0);micRef.current.pause();if(m.error){setStatus('error');}setMessage(m.message||'');channel.current?.ended();if(!rfb.current&&!m.error)setStatus('disconnected');
@@ -241,15 +246,16 @@ export function ScreenView(){
    case 'screenDeactivated':window.dispatchEvent(new Event('blur'));rfb.current?.blur();break;
    case 'screenClipboardText':{
     const text=m.text||'';if(!rfb.current||!text){if(m.reason==='manual')flash(text?'Nicht verbunden.':'Die Windows-Zwischenablage enthält keinen Text.');break;}
-    if(m.reason!=='manual'&&text===lastClipboard.current)break;
+    // Sent on every entry into the window, even when it matches the last text: the Pi may have lost it
+    // (on X11 the clipboard empties when the program that copied closes), and Ctrl+V there must paste it.
     lastClipboard.current=text;rfb.current.clipboardPasteFrom(text);
     if(m.reason==='manual')flash(latin1(text)?'Text an den Pi übergeben. Dort mit Strg+V einfügen.':'Text übergeben. Zeichen außerhalb von Latin-1 kann der Pi ersetzen.');
     break;}
   }};
   // Screen bytes arrive as shared memory (no base64): copied once for noVNC, then released.
-  const shared=e=>{const buffer=e.getBuffer();try{if(e.additionalData?.type==='screenData')channel.current?.receive(new Uint8Array(buffer.slice(0)));}finally{bridge.releaseBuffer(buffer);}};
+  const shared=e=>{const buffer=e.getBuffer(),size=buffer.byteLength;try{if(e.additionalData?.type==='screenData')channel.current?.receive(new Uint8Array(buffer.slice(0)));}finally{bridge.releaseBuffer(buffer);ack(size);}};
   bridge.addEventListener('message',receive);bridge.addEventListener('sharedbufferreceived',shared);send('screenReady');
-  return()=>{bridge.removeEventListener('message',receive);bridge.removeEventListener('sharedbufferreceived',shared);teardown();clearTimeout(noticeTimer.current);clearTimeout(retry.current.timer);clearTimeout(retry.current.steady);};
+  return()=>{clearTimeout(ackTimer);bridge.removeEventListener('message',receive);bridge.removeEventListener('sharedbufferreceived',shared);teardown();clearTimeout(noticeTimer.current);clearTimeout(retry.current.timer);clearTimeout(retry.current.steady);};
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[]);
  const hostName=meta.host||(meta.desktop||'').replace(/:\d+$/,'')||'Pi-Bildschirm';

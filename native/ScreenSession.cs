@@ -8,7 +8,7 @@ namespace PiRelay;
 public sealed class ScreenBridge : IDisposable {
  private readonly Func<Task<SharedSession>> ensure;
  private readonly Action<object> post;
- private readonly Action<byte[]>? data;
+ private readonly Func<byte[],Task>? data;
  private readonly object gate=new();
  private TcpTunnel? tunnel;
  private Channel<byte[]>? outgoing;
@@ -19,7 +19,7 @@ public sealed class ScreenBridge : IDisposable {
  public string Alias {get;}
  public string State {get;private set;}="idle";
  // `data` takes the raw screen bytes (the window passes them on as shared memory); without it they go out as base64 messages.
- public ScreenBridge(string alias,Func<Task<SharedSession>> ensure,Action<object> post,Action<byte[]>? data=null){Alias=alias;this.ensure=ensure;this.post=post;this.data=data;}
+ public ScreenBridge(string alias,Func<Task<SharedSession>> ensure,Action<object> post,Func<byte[],Task>? data=null){Alias=alias;this.ensure=ensure;this.post=post;this.data=data;}
 
  // An explicit user action, or (`auto`) the viewer reopening after the Pi ended the picture: that
  // only reuses a live SSH transport and never starts a login. A VNC server that is not listening
@@ -55,7 +55,19 @@ public sealed class ScreenBridge : IDisposable {
 
  private async Task Pump(TcpTunnel source,int current){
   string? failure=null;
-  try{await foreach(var chunk in source.Incoming.ReadAllAsync()){if(Volatile.Read(ref generation)!=current)return;if(data!=null)data(chunk);else post(new{type="screenData",data=Convert.ToBase64String(chunk)});}}
+  // Everything already waiting goes out as one block (up to 512 KiB): fewer hand-offs to the window. The
+  // next read waits until the window has taken the block, so a slow renderer slows the stream down instead
+  // of piling it up somewhere unbounded (which would show as a picture that lags further and further).
+  try{
+   var reader=source.Incoming;var block=new MemoryStream();
+   while(await reader.WaitToReadAsync()){
+    if(Volatile.Read(ref generation)!=current)return;
+    if(!reader.TryRead(out var first))continue;
+    var chunk=first;
+    if(reader.TryRead(out var next)){block.SetLength(0);block.Write(first);block.Write(next);while(block.Length<524288&&reader.TryRead(out var more))block.Write(more);chunk=block.ToArray();}
+    if(data!=null)await data(chunk);else post(new{type="screenData",data=Convert.ToBase64String(chunk)});
+   }
+  }
   catch(Exception e){failure=e.Message;}
   if(failure==null&&!source.TransportReady)failure="SSH-Verbindung zum Pi beendet. „Neu verbinden“ meldet den Zugang bei Bedarf neu an.";
   Finish(current,failure??"Der Pi hat die Bildschirmverbindung beendet.",failure!=null,source.TransportReady);

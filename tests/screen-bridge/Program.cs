@@ -31,7 +31,7 @@ var posts=new ConcurrentQueue<JsonElement>();
 void Post(object message)=>posts.Enqueue(JsonDocument.Parse(Json.Encode(message)).RootElement.Clone());
 // Raw screen bytes, as the window receives them before handing them to the page as shared memory.
 var chunks=new ConcurrentQueue<byte[]>();
-void Data(byte[] chunk)=>chunks.Enqueue(chunk);
+Task Data(byte[] chunk){chunks.Enqueue(chunk);return Task.CompletedTask;}
 // Mirrors RelayWindow.EnsureConnection: reuse a ready transport, authenticate only when asked.
 bool allowLogin=true;
 async Task<SharedSession> Ensure(){Interlocked.Increment(ref ensured);if(session.IsReady)return session;if(!allowLogin)throw new InvalidOperationException("SSH-Zugang zuerst verbinden");await session.Connect();return session;}

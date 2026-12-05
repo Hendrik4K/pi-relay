@@ -14,8 +14,8 @@ function mockHost(){
  const deliver=data=>events.dispatchEvent(new MessageEvent('message',{data:structuredClone(data)}));
  window.__relaySend=deliver;
  // Screen bytes come as shared memory like in WebView2: getBuffer() on the event, released by the page.
- const shared=window.__shared={posted:0,released:0};
- function share(part){const event=new Event('sharedbufferreceived'),buffer=part.slice().buffer;event.getBuffer=()=>buffer;event.additionalData={type:'screenData'};shared.posted++;events.dispatchEvent(event);}
+ const shared=window.__shared={posted:0,released:0,bytes:0};
+ function share(part){const event=new Event('sharedbufferreceived'),buffer=part.slice().buffer;event.getBuffer=()=>buffer;event.additionalData={type:'screenData'};shared.posted++;shared.bytes+=buffer.byteLength;events.dispatchEvent(event);}
  const vnc=window.__vnc={security:1,keys:[],pointers:[],cut:[],frames:0,opens:0,state:'off',buffer:new Uint8Array(0),width:800,height:600};
  const u16=v=>[v>>8&255,v&255],u32=v=>[v>>>24&255,v>>16&255,v>>8&255,v&255];
  function reply(bytes){bytes=bytes instanceof Uint8Array?bytes:Uint8Array.from(bytes);for(let i=0;i<bytes.length;i+=262144){const part=bytes.subarray(i,i+262144);setTimeout(()=>share(part),0);}}
@@ -75,6 +75,8 @@ function mockHost(){
   await page.waitForFunction(()=>document.querySelector('.screen-status')?.textContent.includes('Verbunden')&&window.__vnc.frames>0);
   await page.waitForTimeout(150);
   assert(await page.evaluate(()=>window.__shared.posted>0&&window.__shared.posted===window.__shared.released),'Screen bytes arrive as shared buffers and every buffer is released');
+  // Flow control: every processed byte is confirmed to the host, so the stream can never pile up unseen.
+  await page.waitForFunction(()=>window.__relayMessages.filter(m=>m.action==='screenAck').reduce((n,m)=>n+m.bytes,0)>=window.__shared.bytes);
   const canvas=page.locator('.screen-canvas canvas');
   // Left half red, right half blue: the received frame is actually drawn.
   const sample=await canvas.evaluate(c=>{const ctx=c.getContext('2d');return[[...ctx.getImageData(200,300,1,1).data],[...ctx.getImageData(600,300,1,1).data]];});
@@ -214,6 +216,11 @@ function mockHost(){
   await page.waitForFunction(()=>window.__vnc.cut.length>0);
   assert.equal(await page.evaluate(()=>window.__vnc.cut.at(-1)),'Hallo Pi ? äöü','Latin-1 text reaches the Pi; unsupported characters are replaced');
   await page.locator('.screen-notice').filter({hasText:'Latin-1'}).waitFor();
+  // Entering the window hands the Windows clipboard over again, even unchanged (the Pi may have lost it).
+  const cutsSync=await page.evaluate(()=>window.__vnc.cut.length);
+  await page.evaluate(()=>window.__relaySend({type:'screenActivated'}));
+  await page.waitForFunction(n=>window.__vnc.cut.length>n,cutsSync);
+  assert.equal(await page.evaluate(()=>window.__vnc.cut.at(-1)),'Hallo Pi ? äöü','Same text is handed over again on entry');
 
   // Dropping a file copies it over SSH into the Pi inbox and puts its path into the Pi clipboard.
   await page.evaluate(()=>{const bytes=new Uint8Array(2*1024*1024+5);for(let i=0;i<bytes.length;i++)bytes[i]=i*7&255;window.__expected=bytes;const dt=new DataTransfer();dt.items.add(new File([bytes],'Gold Settings.txt'));window.__dt=dt;document.querySelector('.screen-stage').dispatchEvent(new DragEvent('dragover',{dataTransfer:dt,bubbles:true,cancelable:true}));});
@@ -293,6 +300,6 @@ function mockHost(){
   assert((await plain.locator('.screen-status').innerText()).includes('Nur in der App'));
   await plain.close();
   assert.equal(browser.contexts().length,1);
-  console.log('PASS: toolbar order and long-press arranging (swap, Esc, saved), microphone switch (menu with Windows default, off by default, 20 ms 48 kHz mono chunks, remembered device, red marker, stop, receiver-not-ready), file drop to Pi inbox (overlay, chunks, intact, path to Pi clipboard), aspect fit requests (connect, resize end, not in 1:1), quality slider (starts at the marked optimum 7) to server and remembered, real noVNC frame via shared buffers (all released), pointer mapping (fit 1000/600 px, 1:1), aspect ratio, 480 px toolbar, German keysyms, key release on deactivate, clipboard both ways with Latin-1 notice, F11 fullscreen not forwarded, disconnect/explicit reconnect, automatic reopen while SSH stands, honest error without retry, no CSP violations, in-memory VNC password, browser-only state.');
+  console.log('PASS: toolbar order and long-press arranging (swap, Esc, saved), microphone switch (menu with Windows default, off by default, 20 ms 48 kHz mono chunks, remembered device, red marker, stop, receiver-not-ready), file drop to Pi inbox (overlay, chunks, intact, path to Pi clipboard), aspect fit requests (connect, resize end, not in 1:1), quality slider (starts at the marked optimum 7) to server and remembered, real noVNC frame via shared buffers (all released and confirmed), pointer mapping (fit 1000/600 px, 1:1), aspect ratio, 480 px toolbar, German keysyms, key release on deactivate, clipboard both ways with Latin-1 notice, handed over again on every entry, F11 fullscreen not forwarded, disconnect/explicit reconnect, automatic reopen while SSH stands, honest error without retry, no CSP violations, in-memory VNC password, browser-only state.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
