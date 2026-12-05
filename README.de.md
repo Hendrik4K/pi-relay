@@ -8,7 +8,7 @@
 
 Die Anleitung passt auf einen Bierdeckel: herunterladen, SSH-Schlüssel angeben (gern auch deinen YubiKey, der Pi steht auf Hardware), einmal bestätigen. Ab dann klopft Pi Relay bei Bedarf per SSH-Tunnel an und du arbeitest auf dem Pi, als stünde er neben dir. Mit eingebauter FPS-Anzeige, falls du deinem Pi beim Schwitzen zusehen willst.
 
-**⬇ [Download für Windows](https://github.com/Hendrik4K/pi-relay/releases/latest)** (kostenlos, MIT, Installer ohne Adminrechte)
+<p align="center"><a href="https://github.com/Hendrik4K/pi-relay/releases/latest/download/PiRelay-Setup-x64.exe"><img src="docs/badges/download-windows-de.svg" height="64" alt="Download für Windows 10 / 11 – kostenlos, ohne Adminrechte"></a><br><sub><a href="https://github.com/Hendrik4K/pi-relay/releases/latest">Alle Downloads und Prüfsummen</a> · MIT</sub></p>
 
 <p align="center"><img src="docs/screenshots/titelbild.png" width="820" alt="Pi Relay: dein Raspberry Pi ohne Monitor, direkt auf dem Windows-Desktop"></p>
 

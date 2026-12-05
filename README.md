@@ -8,7 +8,7 @@
 
 The manual fits on a beer mat: download, point it at your SSH key (a YubiKey is welcome, the Pi loves hardware), confirm once. From then on Pi Relay knocks through an SSH tunnel whenever needed and you work on the Pi as if it sat next to you. With a built-in FPS counter, in case you want to watch your Pi sweat.
 
-**⬇ [Download for Windows](https://github.com/Hendrik4K/pi-relay/releases/latest)** (free, MIT, installer without admin rights)
+<p align="center"><a href="https://github.com/Hendrik4K/pi-relay/releases/latest/download/PiRelay-Setup-x64.exe"><img src="docs/badges/download-windows.svg" height="64" alt="Download for Windows 10 / 11 – free, no admin rights"></a><br><sub><a href="https://github.com/Hendrik4K/pi-relay/releases/latest">All downloads and checksums</a> · MIT</sub></p>
 
 <p align="center"><img src="docs/screenshots/titelbild.png" width="820" alt="Pi Relay: your headless Raspberry Pi, right on the Windows desktop"></p>
 

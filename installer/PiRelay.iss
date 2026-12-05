@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "26.12.04.10"
+  #define AppVersion "26.12.05"
 #endif
 #ifndef ReleaseDir
   #define ReleaseDir "..\release-next"
@@ -46,8 +46,15 @@ SetupLogging=yes
 Name: "german"; MessagesFile: "compiler:Languages\German.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
+[CustomMessages]
+german.StartMenuEntry=Eintrag im Startmenü (damit die Windows-Suche Pi Relay findet)
+english.StartMenuEntry=Start menu entry (so Windows search finds Pi Relay)
+german.DesktopIcon=Symbol auf dem Desktop
+english.DesktopIcon=Desktop icon
+
 [Tasks]
-Name: "desktopicon"; Description: "Verknüpfung auf dem Desktop erstellen"; Flags: unchecked
+Name: "startmenu"; Description: "{cm:StartMenuEntry}"
+Name: "desktopicon"; Description: "{cm:DesktopIcon}"
 #ifndef SmokeTest
 Name: "viewer"; Description: "Portablen TigerVNC Viewer automatisch einrichten (Download)"; Check: IsFreshSetup
 #endif
@@ -57,8 +64,14 @@ Source: "{#ReleaseDir}\*"; DestDir: "{app}\release"; Excludes: "*.pdb,build-info
 
 #ifndef SmokeTest
 [Icons]
-Name: "{userprograms}\Pi Relay"; Filename: "{app}\release\PiRelay.exe"; WorkingDir: "{app}\release"; IconFilename: "{app}\release\PiRelay.exe"; AppUserModelID: "PiRelay.Desktop"
-Name: "{userdesktop}\Pi Relay"; Filename: "{app}\release\PiRelay.exe"; WorkingDir: "{app}\release"; Tasks: desktopicon
+Name: "{userprograms}\Pi Relay"; Filename: "{app}\release\PiRelay.exe"; WorkingDir: "{app}\release"; IconFilename: "{app}\release\PiRelay.exe"; AppUserModelID: "PiRelay.Desktop"; Tasks: startmenu
+; On the user's own desktop. An icon the user deleted is not brought back by an update (DesktopIconWanted).
+Name: "{userdesktop}\Pi Relay"; Filename: "{app}\release\PiRelay.exe"; WorkingDir: "{app}\release"; IconFilename: "{app}\release\PiRelay.exe"; Tasks: desktopicon; Check: DesktopIconWanted
+
+; Switched off under "Customize" on a later run: that entry goes away.
+[InstallDelete]
+Type: files; Name: "{userprograms}\Pi Relay.lnk"; Tasks: not startmenu
+Type: files; Name: "{userdesktop}\Pi Relay.lnk"; Tasks: not desktopicon
 
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\PiRelay.exe"; ValueType: string; ValueName: ""; ValueData: "{app}\release\PiRelay.exe"; Flags: uninsdeletekey
@@ -70,6 +83,25 @@ Filename: "{app}\release\PiRelay.exe"; Description: "Pi Relay öffnen"; WorkingD
 #endif
 
 [Code]
+// Tasks chosen at the previous installation (none on a first install), read before this run overwrites them.
+var PreviousTasks: String; HadSetup: Boolean;
+
+function InitializeSetup: Boolean;
+begin
+  HadSetup := RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{E1463BD9-6FBD-4529-ACDB-6BA83BC7A4C2}_is1',
+    'Inno Setup: Selected Tasks', PreviousTasks);
+  PreviousTasks := ',' + Lowercase(PreviousTasks) + ',';
+  Result := True;
+end;
+
+// First install, or the box is newly ticked: create the icon. Chosen last time already but deleted by the
+// user since: leave the desktop alone.
+function DesktopIconWanted: Boolean;
+begin
+  Result := (not HadSetup) or (Pos(',desktopicon,', PreviousTasks) = 0) or
+    FileExists(ExpandConstant('{userdesktop}\Pi Relay.lnk'));
+end;
+
 function IsFreshSetup: Boolean;
 begin
   Result := not FileExists(ExpandConstant('{localappdata}\PiRelay\settings.json')) and

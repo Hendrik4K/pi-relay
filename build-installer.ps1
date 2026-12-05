@@ -1,4 +1,4 @@
-﻿param([string]$Compiler='', [string]$ReleaseDirectory='release-next', [string]$Version='26.12.04.10')
+﻿param([string]$Compiler='', [string]$ReleaseDirectory='release-next', [string]$Version='26.12.05')
 $ErrorActionPreference='Stop'
 if(-not $Compiler){
     $taskLocal=Join-Path (Split-Path $PSScriptRoot -Parent) '.tools\inno\ISCC.exe'
