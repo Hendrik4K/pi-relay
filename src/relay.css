@@ -1,0 +1,454 @@
+:root{font-family:'Segoe UI Variable','Segoe UI',sans-serif;color:#f4eff3;background:#121115;font-synthesis:none;--berry:#d32150;--blue:#438bff;--orange:#df875a;--muted:#b7a8b7;--line:rgba(220,179,201,.19)}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #80b7ff;outline-offset:4px}button{color:inherit}button,img{-webkit-user-select:none;user-select:none}button{border:0}button img{pointer-events:none}button{transition:background .18s,transform .18s,opacity .18s}.desktop-stage{min-height:100vh;display:flex;align-items:center;justify-content:flex-end;padding:42px 44px 76px;background:radial-gradient(ellipse at 90% 5%,#541b2c66,transparent 55%),radial-gradient(ellipse at 5% 100%,#441f3d88,transparent 65%),#121319;position:relative}.native-stage{padding:0;background:#17151a;min-height:100vh}.relay{width:520px;max-width:100%;padding:20px 24px 17px;border:1px solid #b36e8170;border-radius:18px;background:radial-gradient(ellipse at 110% 105%,#671b36a6,transparent 64%),radial-gradient(ellipse at 2% 3%,#45414a70,transparent 52%),linear-gradient(137deg,#242128,#18171d 62%,#33202b);box-shadow:0 22px 75px #0005,0 1px 1px #ffffff17 inset;position:relative;overflow:hidden}.native-stage .relay{width:100%;border-radius:15px;min-height:100vh}.app-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.brand{display:flex;align-items:center;gap:15px}.brand>img{height:45px;width:36px;object-fit:contain}.brand h1{font-size:28px;line-height:1.1;margin:0;font-weight:650;letter-spacing:-.8px}.brand div>span{font-size:10px;letter-spacing:2.25px;color:#c5b9c9;display:block;margin-top:9px}.window-actions{display:flex;align-items:center;gap:3px}.icon-button{width:37px;height:37px;background:#ffffff06;border:1px solid #b79aac32;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;color:#d5cad8;flex-shrink:0}.icon-button:hover{background:#ffffff10}.icon-button.quiet{width:25px;border:0;background:none}.tabs{display:flex;padding:2px;border:1px solid #ae81964d;border-radius:11px;background:#ffffff03;margin-bottom:17px}.tabs button{width:50%;height:43px;border-radius:8px;background:transparent;font-size:18px;font-weight:600;color:#d0c5d4}.tabs button.selected{background:linear-gradient(115deg,#cf1d4a,#9c1636 65%,#be2548);box-shadow:0 0 0 1px #f0638f65 inset,0 5px 16px #ab143323;color:#fff}.device{display:flex;align-items:center;gap:13px;min-height:90px;margin:0 -4px 10px}.case-image{width:145px;height:93px;object-fit:contain;filter:drop-shadow(0 12px 12px #0003)}.device-copy{min-width:0;flex:1}.device-copy h2{margin:0 0 9px;font-weight:650;letter-spacing:-.45px;font-size:19px;white-space:nowrap}.ip{font:15px 'Cascadia Code',Consolas,monospace;letter-spacing:.5px;color:#cabdce}.device-state{font-size:13px;color:#bdb0c0;display:flex;align-items:center;gap:7px;align-self:center;white-space:nowrap}.device-state i{width:8px;height:8px;border-radius:50%;background:#776b7b}.device-state.connected i{background:#45ce79;box-shadow:0 0 8px #38d86c33}.sessions{position:relative;margin:0 0 13px 17px}.session{background:none;width:100%;display:flex;align-items:center;gap:15px;min-height:64px;padding:6px 0 6px 28px;position:relative;text-align:left;border-bottom:1px solid var(--line)}.session:last-child{border-bottom:0}.session-line{position:absolute;left:0;top:-13px;height:50px;width:24px;border-left:1px solid #8e748a6b;border-bottom:1px solid #8e748a6b;border-radius:0 0 0 11px}.session-line.first{top:-13px;height:50px;border-color:#e54871;border-width:1.5px}.session-line.first:before{content:'';position:absolute;width:15px;height:15px;border-radius:50%;background:#a91e45;border:1.5px solid #ee7d99;top:-8px;left:-8.5px;box-shadow:0 0 0 4px #de456b09}.terminal-icon{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid #b9aab248;border-radius:7px;background:linear-gradient(135deg,#36353f,#16171c);color:#dedde4;box-shadow:0 2px 6px #0002}.session:not(.current) .terminal-icon{opacity:.5}.session-copy{display:grid;gap:5px}.session-copy strong{font-size:19px;font-weight:600;letter-spacing:-.2px}.session-copy>span{font-size:15px;color:#b6a6bc}.session-copy>span.session-active{color:#ed5b84}.session:hover .session-copy strong{color:#fff}.current .session-copy strong{color:#fff}.primary-action{min-height:51px;border-radius:11px;width:100%;background:linear-gradient(110deg,#c9204b,#a11237 55%,#d32c55);box-shadow:inset 0 0 0 1px #f47e9a66,0 9px 20px #98113218;color:white;font-size:19px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:13px;padding:11px 14px}.primary-action:hover{filter:brightness(1.1);transform:translateY(-1px)}.agents-strip{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:18px 0 16px;padding:14px 0}.agent{--look:0deg;display:flex;align-items:center;gap:10px;background:transparent;text-align:left;min-width:0;padding:0 10px 0 0}.agent+.agent{border-left:1px solid var(--line);padding:0 0 0 17px}.avatar-wrap{width:80px;height:80px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transform:rotate(var(--look));transition:transform .3s cubic-bezier(.2,.8,.2,1);transform-origin:50% 85%}.avatar{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 9px #0003)}.agent.claude .avatar-wrap{width:77px;height:72px}.agent-copy{display:grid;gap:8px}.agent-copy strong{font-weight:600;letter-spacing:-.4px;font-size:20px;display:flex;align-items:center;gap:7px}.agent-status{display:flex;align-items:center;gap:7px;font-size:14px;color:#b9adbf;white-space:nowrap}.agent-dot{width:7px;height:7px;flex-shrink:0;border-radius:50%;background:#766c7d}.agent-dot.codex.on{background:var(--blue)}.agent-dot.claude.on{background:var(--orange)}.live.codex .agent-status{color:#92b8ff}.live.claude .agent-status{color:#e8a683}.activity-ring{width:12px;height:12px;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;opacity:.7}.codex .activity-ring{color:var(--blue)}.claude .activity-ring{color:var(--orange)}.spinning{animation:orbit 2.2s linear infinite}@keyframes orbit{to{transform:rotate(360deg)}}.app-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}.key-button{display:flex;align-items:center;gap:10px;background:none;color:#ef6488;font-size:15px;padding:3px 0;white-space:nowrap}.key-button:hover{color:#ff8aa6}.check-label{display:flex;align-items:center;gap:8px;font-size:13px;color:#d8cedd;cursor:pointer;white-space:nowrap}.check-label input{position:absolute;opacity:0;width:20px;height:20px;margin:0}.check-visual{width:20px;height:20px;border-radius:5px;background:#372631;border:1px solid #a75e7790;display:flex;align-items:center;justify-content:center;color:transparent}.check-label input:checked+.check-visual{background:linear-gradient(135deg,#d8476b,#8a1838);color:white}.check-label input:focus-visible+.check-visual{outline:2px solid #80b7ff;outline-offset:3px}.preview-label{position:absolute;top:20px;left:25px;color:#a99eaf;font-size:12px;display:grid;gap:5px}.preview-label>span{font-size:10px;color:#79717f}.preview-tray{position:absolute;bottom:20px;right:51px;display:flex;gap:5px;align-items:center}.preview-tray>img{width:23px;height:29px;object-fit:contain}.tray-dots{display:grid;gap:4px}.tray-dots i{width:6px;height:6px;border-radius:50%}.tray-dots .codex{background:var(--blue)}.tray-dots .claude{background:var(--orange)}.agents-view{min-height:359px}.section-intro{margin:5px 0 23px}.eyebrow{font-size:9px;color:#b997a9;letter-spacing:2px}.section-intro h2{font-size:23px;letter-spacing:-.5px;margin:10px 0}.section-intro p,.muted-note{color:var(--muted);font-size:12px;line-height:1.6;margin:0}.agent-detail{padding:14px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.agent-detail .agent{border:0;padding:0}.agent-detail-info{display:grid;gap:10px;justify-items:end;font-size:11px;color:var(--muted)}.agents-view>.muted-note{margin:20px 0}.small-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;background:#ffffff07;color:#ddcbd8;border:1px solid #a6758c55;border-radius:7px;font-size:12px}.small-button:hover{background:#ffffff12}.modal-scrim{position:fixed;inset:0;background:#08060bd4;display:flex;align-items:center;justify-content:center;padding:18px;z-index:10;backdrop-filter:blur(10px)}.modal{width:460px;max-width:100%;max-height:calc(100vh - 36px);overflow:auto;padding:21px;background:linear-gradient(140deg,#2b232e,#19171f 70%,#35222e);border:1px solid #bd7c9359;border-radius:15px;box-shadow:0 24px 80px #0008}.modal>header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}.modal h2{font-size:19px;letter-spacing:-.3px;margin:0}.dialog-description{font-size:12px;line-height:1.65;color:var(--muted);margin:0 0 18px}.setting{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:15px 0;border-bottom:1px solid var(--line)}.setting strong,.permission strong{font-size:13px;font-weight:600}.setting p{font-size:11px;line-height:1.6;color:var(--muted);margin:5px 0 0}.setting input,.permission input{accent-color:#cb2d54;width:17px;height:17px;flex-shrink:0}.secondary-action{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:11px;margin-top:13px;background:#ffffff06;border:1px solid #a6758c44;border-radius:8px;font-size:12px}.danger{color:#f58aa1}.key-row{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.key-row>svg{color:#e66a8c;flex-shrink:0;margin-top:3px}.key-row>div{min-width:0;flex:1;display:grid;gap:5px}.key-row strong{font-size:13px;overflow-wrap:anywhere}.key-row span{color:var(--muted);font-size:11px}.key-row code{font:10px Consolas,monospace;color:#a9a5c1;overflow-wrap:anywhere}.empty-state{text-align:center;display:grid;justify-items:center;gap:10px;padding:25px 8px;color:var(--muted)}.empty-state strong{font-size:13px;font-weight:500}.empty-state p{font-size:11px;line-height:1.6;margin:0}.dialog-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:17px}.field{display:grid;gap:8px;font-size:12px;color:#d0bacd;margin:17px 0}.field input,.field select{width:100%;padding:10px 11px;background:#0d0d1488;border:1px solid #98728a55;border-radius:7px;color:#eee5ef;outline-offset:2px;font-size:12px}.field select option{background:#231e29}.permission{display:flex;gap:9px;align-items:flex-start;margin:15px 0}.permission>span{display:grid;gap:6px}.permission small{font-size:11px;color:var(--muted);line-height:1.6}.compact{width:auto;min-height:38px;font-size:12px;flex:1}.mcp-line{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin:19px 0 11px;padding-top:15px;font-size:12px}.notice{position:fixed;left:18px;right:18px;bottom:15px;z-index:30;margin:auto;max-width:470px;background:#352638f5;border:1px solid #bc648369;color:#f6e9f3;border-radius:10px;padding:12px 13px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;line-height:1.5;box-shadow:0 9px 35px #0006}.notice button{background:none;display:flex;padding:2px}.event{padding:10px 0;border-bottom:1px solid var(--line)}.event>span{font-size:10px;color:#a78da4}.event p{font-size:12px;line-height:1.6;margin:5px 0}.waiting-dot{width:7px;height:7px;border-radius:50%;background:#dba45f;margin-left:auto;animation:waitpulse 1.3s ease-in-out infinite}@keyframes waitpulse{50%{opacity:.3}}[data-motion=false] .avatar-wrap{transform:none!important}[data-motion=false] .spinning{animation:none}
+@media(max-width:500px){.desktop-stage{padding:60px 12px 63px;justify-content:center}.relay{padding:23px 19px 17px}.device{gap:10px}.case-image{width:105px;height:81px}.device-copy h2{font-size:15px}.ip{font-size:12px}.device-state{font-size:10px;gap:5px}.agent{gap:8px}.avatar-wrap{width:52px;height:56px}.agent.claude .avatar-wrap{width:50px}.agent-copy strong{font-size:16px}.agent-status{font-size:11px}.key-button{font-size:12px}.check-label{font-size:11px}.brand div>span{letter-spacing:1.6px;font-size:8px}}
+@media(max-width:390px){.relay{padding:19px 14px 15px}.brand h1{font-size:23px}.brand{gap:10px}.tabs button{font-size:14px}.device{flex-wrap:wrap}.case-image{width:94px}.device-copy{flex:1}.device-state{margin-left:106px;margin-top:-16px}.agents-strip{padding:16px 0}.agent+.agent{padding-left:10px}.avatar-wrap{width:45px;height:49px}.agent.claude .avatar-wrap{width:43px}.agent-copy strong{font-size:14px}.agent-status{font-size:10px}.app-footer{gap:8px}.key-button{font-size:11px;gap:6px}.key-button svg{width:18px}.check-label{font-size:10px;gap:6px}.check-visual{width:18px;height:18px}.session-copy strong{font-size:16px}.session-copy>span{font-size:12px}}
+.agent-logo{width:34px;height:34px;object-fit:contain;mix-blend-mode:screen}.agent-logo.codex{filter:invert(1)}.agent-copy strong{gap:6px}.live .agent-logo{animation:orbit 18s linear infinite}[data-motion=false] .agent-logo{animation:none}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.avatar-wrap{transform:none!important}}
+
+[data-motion=false] .waiting-dot{animation:none}
+.mcp-line{gap:10px;flex-wrap:wrap}.device-picker{width:100%;margin:0 0 12px;padding:8px 10px;border-radius:7px;border:1px solid #98728a55;background:#19171f;color:#ded2e0;font-size:12px}
+@media(max-width:500px){.agent-logo{width:22px;height:22px}}
+@media(max-width:390px){.device-copy h2{white-space:normal;font-size:14px;line-height:1.3}.device-state{flex-basis:calc(100% - 106px);margin-left:106px;margin-top:-5px}}
+
+/* One overview; profile connects, terminal button reveals the shared shell. */
+.app-header{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.screen-button{color:#dba4b6;background:linear-gradient(140deg,#4a263b55,#211c2944)}
+.sessions{margin-top:12px}.session{gap:12px;padding-right:3px;min-height:73px}
+.session-connect{display:flex;flex:1;min-width:0;align-self:stretch;align-items:center;text-align:left;background:none;padding:5px 0}
+.session-connect:hover .session-copy strong{color:#f87f9f}.session-connect:disabled{opacity:1}
+.session .terminal-icon{width:41px;height:39px;flex-shrink:0;opacity:1}.session .terminal-icon:disabled{opacity:.3}
+.session .terminal-icon:not(:disabled):hover{background:linear-gradient(135deg,#873047,#351c2b);border-color:#d36a89}
+.session-disconnect{background:none;color:#aa91a4;padding:6px;display:flex}.session-disconnect:hover{color:#ff8ca9}
+.connection-hint{margin:6px 0 0 45px;font-size:11px;color:#a895a9;line-height:1.5}
+.agents-strip{margin-top:21px;padding:17px 0}.screen-intro{display:flex;gap:15px;align-items:center;padding:7px 0 20px;color:#efa1b8}.screen-intro>div{display:grid;gap:6px}.screen-intro strong{font-size:16px;color:#f3e7f0}.screen-intro span{font-size:11px;color:var(--muted)}.screen-connect{margin:18px 0 13px;font-size:15px;min-height:44px}
+.terminal-stage{height:100vh;display:flex;flex-direction:column;background:#17151a;padding:0 12px 12px}.terminal-stage>header{height:47px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);margin-bottom:10px;font-size:13px}.terminal-stage>header>span:first-child{display:flex;align-items:center;gap:9px;font-weight:600}.terminal-stage header img{height:26px;width:21px;object-fit:contain}.terminal-stage header small{font-size:11px;color:#b6a6bc;font-weight:400;margin-left:6px}.terminal-channel{font-size:10px;color:#b99eaf}.terminal-host{flex:1;min-height:0}.terminal-notice{font-size:12px;padding:9px;color:#f1a6be;background:#4e2234}.terminal-stage .xterm-viewport{scrollbar-color:#6a405b #17151a}
+@media(max-width:390px){.brand div>span{letter-spacing:1px;font-size:7px}.brand{gap:8px}.window-actions{gap:2px}.icon-button{width:33px;height:34px}.connection-hint{margin-left:29px;font-size:10px}.session{padding-left:25px;gap:8px}.terminal-channel{display:none}}
+
+.viewer-card{border:1px solid var(--line);border-radius:10px;background:#120f1738;padding:14px;margin:10px 0 12px}.viewer-version{display:flex;align-items:center;justify-content:space-between;gap:10px}.viewer-version>div{display:grid;gap:7px}.viewer-version strong{font-size:14px;font-weight:600}.viewer-version span{font-size:11px;color:var(--muted);line-height:1.5}.viewer-version .update-badge{color:#ffb6cc;background:#a3274855;border:1px solid #cb527c66;padding:3px 7px;border-radius:6px;font-size:10px}.viewer-actions{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 11px}.viewer-alternatives{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.viewer-alternatives .key-button{font-size:11px}.viewer-error{font-size:11px;line-height:1.5;color:#f6a3bd;overflow-wrap:anywhere;margin:12px 0}.viewer-card .muted-note{font-size:10px}
+
+.screen-modal .screen-intro{padding:0 0 8px}.screen-modal .field{margin:10px 0}.screen-modal .dialog-description{margin-bottom:10px}.screen-modal .viewer-card{padding:12px}.screen-modal>header{margin-bottom:11px}
+
+/* Every tool lives in the same tray panel. The lower edge is the motion anchor. */
+.panel-viewport{width:520px;max-width:100%;height:610px;overflow:hidden;position:relative;border-radius:20px;isolation:isolate}
+.relay,.native-stage .relay{height:100%;min-height:0;width:100%;border-radius:20px;padding:20px 24px 17px;background:linear-gradient(137deg,#242128,#18171d 62%,#33202b);transition:transform .36s cubic-bezier(.55,.03,.79,.5),opacity .32s;will-change:transform;transform-origin:50% 100%}
+.panel-content{position:relative;height:100%;display:flex;flex-direction:column;z-index:1;min-height:0}
+.ambient-gradient{position:absolute;inset:-35%;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 80% 80%,#9c285966,transparent 52%),radial-gradient(ellipse at 20% 20%,#66708c33,transparent 52%),radial-gradient(ellipse at 85% 0%,#7b3a3d40,transparent 50%);animation:ember-drift 32s ease-in-out infinite alternate;will-change:transform}
+@keyframes ember-drift{0%{transform:translate(-5%,3%) rotate(-8deg) scale(1)}50%{transform:translate(5%,-4%) rotate(9deg) scale(1.07)}100%{transform:translate(-3%,5%) rotate(-4deg) scale(1.12)}}
+.app-header{flex-shrink:0;margin-bottom:0;min-height:77px;gap:12px}
+.brand{min-width:0;gap:12px}.brand>svg{flex-shrink:0;color:#e5a9bf}.brand>div{min-width:0}.brand h1{font-size:26px;white-space:nowrap}.brand h1:focus{outline:none}.brand div>span{font-size:8px;letter-spacing:1.65px;white-space:nowrap}
+.view-body{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#76445f transparent;padding:20px 1px 13px;animation:view-arrive .22s ease-out}
+@keyframes view-arrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.view-home{display:flex;flex-direction:column;padding-top:10px}.view-home .device{flex-shrink:0}.view-home .sessions{flex-shrink:0}.view-home .agents-strip{margin-top:auto;margin-bottom:0;border-bottom:0;padding:17px 0 5px}
+.app-footer{flex-shrink:0;border-top:1px solid var(--line);min-height:48px;padding-top:13px;margin-top:0;gap:10px}.key-button{font-size:13px}.key-button.danger{color:#ff8b9c}.key-button.subdued{color:#c5b4c7}
+.avatar-button{padding:0;background:none;border-radius:12px;flex-shrink:0}.avatar-wrap{display:flex;width:76px;height:82px}.agent.claude .avatar-wrap{width:73px;height:76px}.agent-copy{min-width:0;gap:8px}.agent-name{font-weight:600;letter-spacing:-.4px;font-size:21px;text-align:left;background:none;padding:0}.agent-status{display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;font-size:12px;color:#bdacc0;border:1px solid #a086a232;border-radius:7px;background:#ffffff05;padding:6px 7px;white-space:nowrap}.agent-status:hover{background:#ffffff10}.agent-status>svg{opacity:.65}.agent+.agent{padding-left:15px}.live.codex .agent-status{color:#9dc3ff;border-color:#438bff45;background:#438bff0a}.live.claude .agent-status{color:#efb18d;border-color:#df875a45;background:#df875a0a}.live .avatar{animation:companion-breathe 4s ease-in-out infinite}.agent.claude .avatar{animation-delay:-2s}@keyframes companion-breathe{50%{transform:translateY(-3px)}}
+.screen-symbol{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:28px;height:30px;margin-right:5px}.vnc-badge{position:absolute;right:-7px;bottom:1px;font:700 6px 'Segoe UI',sans-serif;letter-spacing:-.1px;background:#d5445e;color:#fff;border:1px solid #542235;border-radius:3px;padding:2px 2px;box-shadow:0 1px 3px #0005}.brand>.screen-symbol{width:36px;height:45px;margin-right:5px}.brand .vnc-badge{font-size:7px;bottom:6px;right:-7px}.close-view{color:#ee96af}
+.view-keys .dialog-description{margin-bottom:8px}.view-keys .key-row{padding:17px 0}.view-keys .key-row strong{font-size:14px}.view-keys .key-row code{font-size:10px}.view-keys .key-row span{font-size:11px}.view-settings .setting{padding:21px 0}.view-settings .setting:first-child{padding-top:5px}.view-settings .setting strong{font-size:15px}.view-settings .setting p{font-size:12px}.view-settings .setting:last-child{border-bottom:0}.view-events .dialog-description{font-size:13px}.view-screen .screen-intro{padding:2px 0 10px}.view-screen .field{margin:11px 0}.view-screen .dialog-description{margin-bottom:10px}.view-screen .viewer-card{padding:12px}.view-screen .screen-connect{margin:16px 0 10px}.view-screen .viewer-alternatives{gap:8px}.view-agent .dialog-description{margin-bottom:12px}.view-agent .field{margin:13px 0}.view-agent .mcp-line{margin:14px 0 10px}.view-agent .dialog-actions{gap:6px}
+.collapse-slot{position:absolute;bottom:0;left:20%;right:20%;height:2px;background:linear-gradient(90deg,transparent,#ef769b,transparent);box-shadow:0 0 12px #e7357180;opacity:0;pointer-events:none;transition:opacity .2s}
+[data-collapsing=true] .relay{transform:translateY(102%);opacity:.5;pointer-events:none}[data-collapsing=true] .collapse-slot{opacity:1}
+.native-stage{background:transparent;min-height:0;height:100vh;overflow:hidden}.native-stage .panel-viewport{width:100%;height:100%;border-radius:18px}.native-stage .relay{border-radius:18px}
+[data-motion=false] .ambient-gradient,[data-motion=false] .avatar,[data-visible=false] .ambient-gradient,[data-visible=false] .avatar{animation-play-state:paused}[data-motion=false] .relay,[data-motion=false] .view-body{transition:none;animation:none}
+@media(max-width:500px){.panel-viewport{height:610px}.relay,.native-stage .relay{padding:19px 17px 16px}.brand h1{font-size:23px}.brand div>span{font-size:7px;letter-spacing:1px}.brand{gap:9px}.key-button{font-size:12px}.avatar-wrap{width:60px;height:70px}.agent.claude .avatar-wrap{width:58px;height:66px}.agent-name{font-size:19px}.agent+.agent{padding-left:11px}.agent-status{font-size:11px;padding:5px 6px}.window-actions{gap:3px}}
+@media(max-width:390px){.relay,.native-stage .relay{padding-left:14px;padding-right:14px}.brand h1{font-size:20px}.brand>img{width:29px;height:39px}.brand>svg{width:30px}.brand div>span{font-size:6px;letter-spacing:.6px}.app-header{gap:5px}.avatar-wrap{width:46px;height:61px}.agent.claude .avatar-wrap{width:45px;height:57px}.agent-name{font-size:17px}.agent-status{font-size:10px;gap:4px}.agent-status svg{display:none}.agent{gap:5px}.agent+.agent{padding-left:8px}.key-button{font-size:11px}.view-settings .setting{gap:12px}.window-actions .icon-button{width:31px}.window-actions .quiet{width:21px}.brand>.screen-symbol{width:29px}}
+@media(prefers-reduced-motion:reduce){.ambient-gradient,.avatar,.view-body{animation:none!important}.relay{transition:none!important}}
+
+/* Enlarge the existing icon visually without moving the title or header rule. */
+.brand>img.key-profile-icon{transform:scale(1.65);transform-origin:center}
+.view-body{scrollbar-color:transparent transparent}
+.view-body:hover,.view-body:focus-within{scrollbar-color:#76445f transparent}
+.view-body::-webkit-scrollbar{width:6px;height:6px}
+.view-body::-webkit-scrollbar-track,.view-body::-webkit-scrollbar-thumb{background:transparent}
+.view-body:hover::-webkit-scrollbar-thumb,.view-body:focus-within::-webkit-scrollbar-thumb{background:#76445f;border-radius:4px}
+@media(hover:none){.view-body{scrollbar-color:#76445f transparent}}
+
+/* Compact overview: one primary access, a quiet backup drawer, plain agent text. */
+.panel-viewport{height:540px;border-radius:18px}.relay,.native-stage .relay{padding:16px 24px 13px;border-radius:18px}
+.app-header{min-height:66px;padding-bottom:12px}.brand h1{font-size:25px}.brand div>span{margin-top:7px}.window-actions .icon-button{width:33px;height:33px;border-radius:8px}.window-actions .quiet{width:24px}
+.app-footer{min-height:40px;padding-top:10px}.view-body{padding-top:15px;padding-bottom:9px}
+.view-home{padding-top:8px;overflow-y:auto;scrollbar-width:none}.view-home::-webkit-scrollbar{display:none;width:0;height:0}
+.device{position:relative;margin:0 -2px 4px;min-height:108px;gap:15px;flex-wrap:nowrap}
+.case-image{width:133px;height:95px;flex-shrink:0}.device-copy{display:grid;gap:6px;min-width:0}.device-copy h2{font-size:18px;white-space:normal;line-height:1.2;margin:0}.device-copy .ip{font-size:14px;letter-spacing:.2px}.device-copy .device-state{font-size:12px;gap:6px;margin:0;align-self:start;flex-basis:auto;white-space:nowrap;line-height:1.2}.device-state i{width:7px;height:7px}
+
+.sessions{margin:7px 0 7px 17px;flex-shrink:0}.session{min-height:66px;gap:10px;padding:6px 0 6px 28px}.session-copy{gap:5px}.session-copy strong{font-size:18px}.session-copy>span{font-size:12px;line-height:1.4;min-height:17px}.session-connect{min-width:0}.session-copy{min-width:0}.session-copy>span{overflow-wrap:anywhere}.session .terminal-icon{width:37px;height:35px}.session .terminal-icon img{width:31px;height:31px;object-fit:contain}.session .backup-key-icon{background:transparent;border-color:#a6798b40;box-shadow:none}.backup-toggle{position:absolute;left:1px;bottom:8px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;color:#9e8b9f;background:#211b25;border-radius:5px;z-index:2}.backup-toggle:hover{color:#e1cad8;background:#3c2b3a}.backup-accesses{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .24s ease,opacity .2s}.backup-accesses>div{overflow:hidden;min-height:0}.backup-accesses.expanded{grid-template-rows:1fr;opacity:1}.backup-session{border-top:1px solid var(--line);border-bottom:0}.backup-session .session-line{border-color:#8e748a60}
+.view-home .agents-strip{margin-top:auto;padding:11px 0 4px;flex-shrink:0}.agent{gap:8px;overflow:visible}.agent+.agent{padding-left:14px}.avatar-wrap{width:66px;height:69px;transform:perspective(400px) rotateY(var(--look,0deg)) rotateX(var(--look-y,0deg)) rotate(calc(var(--look,0deg) * .35));transition:transform .19s ease-out}.agent.claude .avatar-wrap{width:62px;height:63px}.agent-name{font-size:20px}.agent-copy{gap:5px}.agent-status,.live.codex .agent-status,.live.claude .agent-status{background:transparent;border:0;box-shadow:none;padding:0;min-height:20px;font-size:12px;gap:6px}.agent-status:hover{background:transparent;text-decoration:underline;text-underline-offset:3px}.header-avatar{width:36px;height:45px;flex-shrink:0;--look:0deg;--look-y:0deg}
+@media(max-width:500px){.relay,.native-stage .relay{padding:15px 17px 13px}.brand h1{font-size:23px}.device{gap:11px}.case-image{width:111px;height:89px}.device-copy h2{font-size:16px}.device-copy .ip{font-size:12px}.device-copy .device-state{font-size:11px}.agent-name{font-size:18px}.avatar-wrap{width:57px;height:63px}.agent.claude .avatar-wrap{width:54px;height:59px}}
+@media(max-width:390px){.relay,.native-stage .relay{padding-left:14px;padding-right:14px}.brand h1{font-size:20px}.case-image{width:93px;height:82px}.device-copy h2{font-size:15px}.device-copy .ip{font-size:11px}.device-copy .device-state{margin:0;font-size:10px;flex-basis:auto}.agent-name{font-size:17px}.agent+.agent{padding-left:10px}.avatar-wrap{width:45px;height:56px}.agent.claude .avatar-wrap{width:43px;height:52px}.agent-status{font-size:10px}.session-copy>span{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.backup-accesses{transition:none}}
+
+/* The main content determines the shared height; backup expansion stays anchored below. */
+.desktop-stage{align-items:flex-end}.panel-viewport{transition:height .24s ease-in-out}
+.view-home{flex:0 0 auto;overflow:visible}.view-home .agents-strip{margin-top:9px}
+.native-stage .panel-viewport{height:100%!important;transition:none}
+.avatar-wrap{transition:transform .36s ease-out}
+.backup-accesses{transition-timing-function:ease-in-out,ease-in-out}
+.terminal-action-shell{position:relative;display:inline-flex;flex-shrink:0;align-items:center;justify-content:center}
+.session .terminal-morph,.session .terminal-morph:not(:disabled):hover{border:0;background:transparent;box-shadow:none;width:37px;height:35px;padding:0}
+.session .terminal-morph:disabled{opacity:.45}
+.terminal-morph-icon{display:block;width:32px;height:32px;perspective:220px}
+.terminal-morph-rotor{display:block;width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .58s cubic-bezier(.22,.72,.25,1)}
+.terminal-face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.terminal-face-back{transform:rotateY(180deg)}.session .terminal-face-back img{width:34px;height:34px;object-fit:contain}
+[data-motion=false] .panel-viewport,[data-motion=false] .terminal-morph-rotor{transition:none}
+@media(prefers-reduced-motion:reduce){.panel-viewport,.terminal-morph-rotor{transition:none!important}}
+.sessions>.session{border-bottom:0}
+.session .terminal-morph,.session .terminal-morph:not(:disabled):hover{width:45px;height:43px}
+.terminal-morph-icon{width:40px;height:40px}.session .terminal-face-back img{width:44px;height:44px}
+.window-actions .screen-button{width:49px}.screen-button .screen-symbol{width:31px;margin-right:9px}.screen-button .vnc-badge{right:-9px;font-size:7px;padding:2px 3px}
+@media(max-width:390px){.window-actions .screen-button{width:44px}}
+.view-screen .screen-connect{margin:0 0 15px}
+[data-collapsing=true] .relay{opacity:1}
+.native-stage [data-collapsing=false] .relay{transition:none}
+
+/* Version numbers carry update state; normal setup needs no filesystem picker. */
+.viewer-current{display:flex;align-items:center;justify-content:space-between;gap:14px}.viewer-current>div{display:grid;gap:5px}.viewer-current strong{font-size:14px;font-weight:600}.viewer-current span{font-size:11px;color:var(--muted)}.viewer-current code{font:15px 'Cascadia Code',Consolas,monospace;color:#e3d7e4}
+.viewer-update-offer{border-top:1px solid var(--line);margin-top:15px;padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:13px}.new-version{display:grid;gap:5px}.new-version>span{font-size:11px;color:var(--muted)}.new-version-number{font:600 22px 'Cascadia Code',Consolas,monospace;color:#83e0aa;letter-spacing:-.5px}.new-version small{font-size:9px;color:#b39bae;max-width:132px;line-height:1.5}.viewer-update-choices{display:grid;gap:9px;justify-items:end}.update-install{background:linear-gradient(115deg,#b92149,#86243d);border-color:#de63876b;color:#fff;min-width:135px;padding:9px 13px}.skip-version{font-size:11px;color:#b6a2b5;background:none;padding:0;text-align:right}.skip-version:hover{color:#ebc5d7}.viewer-update-state{margin-top:13px;display:flex;align-items:center;justify-content:space-between;gap:10px}.viewer-update-state>span{font-size:11px;color:var(--muted);line-height:1.5}.viewer-update-state .small-button{flex-shrink:0}.restore-update{background:none;color:#d59ab4;font-size:10px;padding:0;margin-top:11px}.viewer-setup{width:100%;margin:15px 0 10px;font-size:12px}
+.classic-update-flow{margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}.classic-update-flow>strong{font-size:12px}.classic-update-flow>p{font-size:11px;line-height:1.6;color:var(--muted);margin:7px 0 12px}.classic-update-flow>div{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.viewer-advanced{margin:15px 0;color:#c1aabe;font-size:11px}.viewer-advanced summary{cursor:pointer;padding:4px 0}.viewer-advanced[open] summary{margin-bottom:9px}.viewer-advanced-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.viewer-advanced>.muted-note{font-size:10px}
+@media(max-width:390px){.viewer-update-offer{gap:8px}.new-version-number{font-size:19px}.update-install{min-width:114px;font-size:11px;padding:8px}.skip-version{font-size:10px}.viewer-update-state{align-items:flex-start;flex-direction:column}.new-version small{font-size:8px;max-width:115px}}
+/* Compact desktop access and installed-version row. */
+.screen-access-row{display:flex;align-items:center;gap:12px;margin:0 0 15px}.screen-access-row>label{font-size:12px;font-weight:650;white-space:nowrap}.screen-access-row>select{flex:1;min-width:0;width:auto;height:36px;padding:7px 10px;font:inherit;font-size:12px;background:#201a24;color:#e5dae4;border:1px solid #62475980;border-radius:7px;color-scheme:dark}.screen-access-row .screen-access-info{width:28px;height:30px;flex-shrink:0;border:0;background:transparent;color:var(--muted)}.screen-access-info:hover,.screen-access-info[aria-expanded=true]{color:#f2bfd1}.screen-access-help{margin:-4px 0 14px;font-size:11px;line-height:1.6}
+.viewer-current>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;min-width:0}.viewer-current .viewer-installed{font-size:10px;color:#83e0aa;white-space:nowrap}.viewer-current code{margin-left:auto;white-space:nowrap;flex-shrink:0}.viewer-current:has(.viewer-installed){gap:9px}
+@media(max-width:390px){.screen-access-row{gap:8px}.screen-access-row>label{font-size:11px}.screen-access-row>select{font-size:11px}.viewer-current strong{font-size:12px}.viewer-current:has(.viewer-installed)>div{gap:5px}.viewer-current .viewer-installed{font-size:9px}.viewer-current code{font-size:13px}}
+.screen-stage{height:100vh;display:flex;flex-direction:column;background:#17151a;position:relative;overflow:hidden;color:#f4eff3}.screen-toolbar{flex-shrink:0;height:46px;display:flex;align-items:center;gap:12px;padding:0 10px 0 12px;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 96% 140%,#671b3680,transparent 60%),linear-gradient(115deg,#242128,#1b191f 60%,#2c1d26);z-index:3;transition:transform .2s ease}.screen-title{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px}.screen-title img{height:24px;width:19px;object-fit:contain}.screen-title strong{font-weight:650;white-space:nowrap}.screen-title small{font-size:11px;color:#b6a6bc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.screen-status{display:flex;align-items:center;gap:6px;font-size:11px;color:#c9bccb;white-space:nowrap}.screen-status i{width:7px;height:7px;border-radius:50%;background:#776b7b}.screen-status.connected i{background:#45ce79;box-shadow:0 0 8px #38d86c44}.screen-status.connecting i,.screen-status.credentials i{background:#dba45f}.screen-status.error i{background:#ef5b80}.screen-tools{margin-left:auto;display:flex;align-items:center;gap:5px}.screen-tool{height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:8px;background:#ffffff07;border:1px solid #b79aac30;color:#ddd0dc;font-size:12px;white-space:nowrap}.screen-tool:hover:not(:disabled){background:#ffffff12}.screen-tool[aria-pressed=true]{border-color:#d0577a70;color:#fff}.screen-tool.accent{background:linear-gradient(110deg,#c9204b,#a11237 60%,#c6284f);border-color:#f47e9a66;color:#fff}.screen-clipboard{display:flex;align-items:center;gap:7px}.screen-share{display:flex;align-items:center;gap:5px;font-size:11px;color:#c5b7c6;white-space:nowrap;cursor:pointer}.screen-share input{accent-color:#cb2d54;margin:0}.screen-canvas{flex:1;min-height:0;position:relative;background:#121015}.screen-canvas>div{background:#121015!important}.screen-canvas canvas{outline:none}.screen-overlay{position:absolute;inset:46px 0 0;display:flex;align-items:center;justify-content:center;padding:18px;z-index:2;background:radial-gradient(ellipse at 50% 40%,#3a1a2a55,transparent 60%)}.screen-card{width:390px;max-width:100%;display:grid;justify-items:center;gap:10px;text-align:center;padding:24px 22px;border:1px solid #bd7c9359;border-radius:15px;background:linear-gradient(140deg,#2b232e,#19171f 70%,#35222e);box-shadow:0 24px 80px #0008}.screen-card strong{font-size:16px;font-weight:650}.screen-card p{margin:0;font-size:12px;line-height:1.6;color:var(--muted)}.screen-card .primary-action{margin-top:6px;width:auto;min-width:170px;gap:8px}.screen-card .field{width:100%;text-align:left;margin:4px 0}.screen-card-actions{display:flex;gap:9px;align-items:center;justify-content:center;width:100%;margin-top:4px}.screen-card-actions .primary-action{margin:0}.screen-spinner{width:22px;height:22px;border-radius:50%;border:2px solid #e2577f;border-right-color:transparent;animation:orbit 1s linear infinite}.screen-notice{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);max-width:min(460px,calc(100% - 32px));background:#352638f5;border:1px solid #bc648369;border-radius:10px;padding:10px 13px;font-size:12px;line-height:1.5;z-index:4;box-shadow:0 9px 35px #0006}.screen-footnote{flex-shrink:0;height:22px;display:flex;align-items:center;justify-content:flex-end;padding:0 12px;font-size:10px;color:#8f7f90;border-top:1px solid #dcb3c914}.screen-stage.fullscreen .screen-toolbar{position:absolute;left:0;right:0;top:0}.screen-stage.fullscreen.toolbar-hidden .screen-toolbar{transform:translateY(-100%)}.screen-stage.fullscreen .screen-footnote{display:none}.screen-stage.fullscreen .screen-overlay{inset:0}
+@media(max-width:860px){.screen-tool span,.screen-share span{display:none}.screen-tool{padding:0 8px}.screen-title small{display:none}}@media(max-width:520px){.screen-status{display:none}}
+@media(prefers-reduced-motion:reduce){.screen-spinner{animation:none}.screen-toolbar{transition:none}}
+.screen-integrated-note{margin:-4px 0 14px;font-size:11px}.external-viewer{border-top:1px solid var(--line);padding-top:11px;margin:4px 0 10px;font-size:12px;color:#d6c6d4}.external-viewer>summary{cursor:pointer;display:flex;align-items:center;gap:9px;padding:3px 0;font-weight:600;list-style-position:inside}.external-viewer[open]>summary{margin-bottom:9px}.external-update{font:600 10px 'Cascadia Code',Consolas,monospace;color:#83e0aa;border:1px solid #83e0aa55;border-radius:5px;padding:2px 6px}.external-viewer>.muted-note{font-size:10px;margin-bottom:10px}.external-open{margin-bottom:2px}
+.integrated-card{margin-top:0}.integrated-staged{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;display:grid;gap:10px;justify-items:start}.integrated-staged>p,.integrated-confirm>p{margin:0;font-size:11px;line-height:1.6;color:var(--muted)}.integrated-staged strong{color:#83e0aa}.integrated-confirm{display:grid;gap:9px}.integrated-confirm>div{display:flex;gap:12px;align-items:center}
+.screen-symbol.integrated .vnc-badge{letter-spacing:-.25px}.screen-button .screen-symbol.integrated .vnc-badge{font-size:6.5px;padding:2px 2px;right:-4px}.brand .screen-symbol.integrated .vnc-badge{right:-12px}
+.view-screen{overflow-y:auto;scrollbar-width:none}.view-screen .screen-access-row{margin-bottom:12px}.view-screen .screen-access-help{margin:-4px 0 10px}.view-screen .viewer-card{margin:0}
+.external-link{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#c5b4c7aa;gap:8px}.external-link:hover{color:#f1dbe7;text-decoration-color:currentColor}.external-link .external-update{text-decoration:none}
+.external-summary .muted-note{margin-top:11px;font-size:11px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.viewer-switch{padding:2px 0 14px}.viewer-switch p{max-width:330px}.external-scope{font-size:10px;margin:12px 0 0}.view-external .viewer-card{margin-top:12px}
+.switch{position:relative;width:46px;height:26px;flex-shrink:0;border-radius:13px;background:#3a2c37;border:1px solid #a75e7790;padding:0;transition:background .18s}.switch span{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#d8c9d4;transition:transform .18s,background .18s}.switch[aria-checked=true]{background:linear-gradient(135deg,#d8476b,#8a1838)}.switch[aria-checked=true] span{transform:translateX(20px);background:#fff}
+[data-motion=false] .switch,[data-motion=false] .switch span{transition:none}@media(prefers-reduced-motion:reduce){.switch,.switch span{transition:none}}
+@media(max-width:390px){.integrated-extra{display:none}.view-screen .screen-connect{min-height:40px;margin-bottom:12px}.view-screen .viewer-update-offer{margin-top:11px;padding-top:10px}.view-screen .new-version small{display:none}}
+.screen-quality{display:flex;align-items:center;gap:6px;font-size:11px;color:#c5b7c6;white-space:nowrap;padding:0 4px}.screen-quality input{width:86px;accent-color:#cb2d54;margin:0}.screen-quality output{font:600 11px 'Cascadia Code',Consolas,monospace;color:#e3d7e4;width:9px;text-align:right}
+@media(max-width:860px){.screen-quality span{display:none}.screen-quality input{width:64px}}@media(max-width:520px){.screen-quality input{width:48px}}
+.window-actions .icon-button.quiet{margin-right:2px}
+.screen-quick{width:38px;height:38px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;background:transparent;color:#d7cbd9}.screen-quick:hover{background:#ffffff0d;color:#fff}.screen-quick.open{color:#f07a9a}
+.backup-toggle{left:-9.5px;bottom:-9px;width:19px;height:19px;border-radius:50%;background:#2b2230;border:1.5px solid #9a7d93;color:#e1cad8;box-shadow:0 0 0 4px #17151a;z-index:3}.backup-toggle:hover{background:#4a2b3c;border-color:#ee7d99;color:#fff}.backup-toggle[aria-expanded=true]{background:#5a2338;border-color:#d8577b;color:#fff}
+.backup-toggle{left:-8.5px;bottom:4.5px;width:18px;height:18px;padding:0;background:transparent;border:1.5px solid #8e748a;box-shadow:none;color:#b9a9b8}.backup-toggle svg{width:11px;height:11px}.backup-toggle:hover,.backup-toggle[aria-expanded=true]{background:transparent;border-color:#b9a9b8;color:#e4d6e2}
+/* Main route bends at the status line; with a backup the bend is a switch node that can turn the route to Ersatzzugang. */
+.session-line.first{height:62px}.has-backup .session-line.first{border-bottom-left-radius:0}
+.has-backup .backup-toggle,.has-backup .backup-toggle:hover,.has-backup .backup-toggle[aria-expanded=true]{top:39.5px;bottom:auto;left:-8.5px;width:18px;height:18px;border:1.5px solid #ee7d99;color:#ee7d99;background:#1d1a22;box-shadow:none}
+.has-backup .backup-toggle:hover{color:#ffb3c6;border-color:#ffb3c6}
+.backup-toggle svg{transition:transform .28s cubic-bezier(.4,0,.2,1)}.backup-toggle[aria-expanded=true] svg{transform:rotate(90deg)}
+.backup-route-stub{position:absolute;left:-.25px;top:48.5px;bottom:-1px;border-left:1.5px solid #e54871;opacity:0;transition:opacity .25s ease;pointer-events:none}
+.backup-session .session-line.backup-route{top:-1px;height:51px;border-color:#e54871;border-width:1.5px}
+.backup-open .backup-route-stub{opacity:1}
+.backup-open .backup-route-stub,.backup-open .backup-route{filter:drop-shadow(0 0 3px #e54871aa);animation:route-on .7s ease-out}
+@keyframes route-on{0%{filter:drop-shadow(0 0 0 #e5487100)}45%{filter:drop-shadow(0 0 7px #ff6f97)}100%{filter:drop-shadow(0 0 3px #e54871aa)}}
+[data-motion=false] .backup-route-stub,[data-motion=false] .backup-route,[data-motion=false] .backup-toggle svg{animation:none;transition:none}@media(prefers-reduced-motion:reduce){.backup-route-stub,.backup-route,.backup-toggle svg{animation:none;transition:none}}
+.screen-drop{position:absolute;inset:46px 0 0;z-index:5;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;background:#17151acc;border:2px dashed #e2577f;border-radius:12px;margin:10px;pointer-events:none}.screen-drop strong{font-size:18px}.screen-drop span{font-size:12px;color:var(--muted)}
+.screen-transfer{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(420px,calc(100% - 32px));z-index:4;background:#352638f5;border:1px solid #bc648369;border-radius:10px;padding:9px 12px 12px;font-size:12px;box-shadow:0 9px 35px #0006}.screen-transfer span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:7px}.screen-transfer i{display:block;height:4px;border-radius:2px;background:linear-gradient(90deg,#c9204b,#f07a9a);transition:width .15s}
+.ip-row{display:flex;align-items:center;gap:6px;min-height:24px}.ip-row .ip{white-space:nowrap}.ip-edit{width:24px;height:24px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;background:transparent;color:#cdbfd0;opacity:0;transition:opacity .35s ease,background .18s}.ip-row:hover .ip-edit,.ip-edit:focus-visible,.ip-edit.visible{opacity:1}.ip-edit:hover:not(:disabled){background:#ffffff12;color:#fff}
+.ip-input{width:150px;font:15px 'Cascadia Code',Consolas,monospace;letter-spacing:.5px;color:#eee5ef;background:#0d0d1488;border:1px solid #98728a77;border-radius:6px;padding:2px 7px}.ip-input[aria-invalid=true]{border-color:#ef5b80}
+[data-motion=false] .ip-edit{transition:none}@media(prefers-reduced-motion:reduce){.ip-edit{transition:none}}
+.ip-row{min-width:0;max-width:100%}.ip-row .ip{overflow:hidden;text-overflow:ellipsis}
+/* Help text must never wrap: a taller row moves the bottom-anchored panel and ends the hover. */
+
+.case-image{transition:filter .5s ease,opacity .5s ease}.device.offline .case-image{filter:grayscale(1) brightness(.75) drop-shadow(0 12px 12px #0003);opacity:.7}.device.offline h2{color:#c9bcc9}.device-state.offline{color:#a59aa7}.device-state.offline i{background:#5e5662}
+
+/* Native panel slide is frame-driven (App.jsx slideTo); CSS must not animate or override its transform. */
+.native-stage .relay{transition:none}.native-stage[data-visible] [data-collapsing=true] .relay{transform:none}
+/* "Getrennt" turns into a connect action on hover, cross-fading like the address pencil. */
+.device-state.connectable{background:none;padding:0;font:inherit;font-size:13px;color:#bdb0c0;text-align:left;cursor:pointer}.state-swap{display:inline-grid}.state-swap>span{grid-area:1/1;transition:opacity .35s ease}.state-hover{opacity:0;color:#f07a9a}.device-state.connectable:hover .state-rest,.device-state.connectable:focus-visible .state-rest{opacity:0}.device-state.connectable:hover .state-hover,.device-state.connectable:focus-visible .state-hover{opacity:1}.device-state.connectable i{transition:background .35s ease}.device-state.connectable:hover i{background:#e2577f}.device-state.connecting{color:#e9bd85}.device-state.connecting i{background:#dba45f}
+[data-motion=false] .state-swap>span,[data-motion=false] .device-state.connectable i{transition:none}@media(prefers-reduced-motion:reduce){.state-swap>span,.device-state.connectable i{transition:none}}
+
+.device-title{display:flex;align-items:center;gap:7px;min-width:0;margin:0 0 9px}.device-title h2{margin:0;flex-shrink:0}.spec-chip{font:600 10.5px 'Segoe UI Variable','Segoe UI',sans-serif;color:#f3c2d2;background:#a3274833;border:1px solid #cb527c55;border-radius:6px;padding:2px 6px;white-space:nowrap}.spec-chip.muted{color:#b5a9b7;background:#ffffff08;border-color:#ffffff1a}
+@media(max-width:390px){.spec-chip.storage{display:none}}
+
+/* Route (user design, 1.7.1): dashed line from the dot under the Pi into the access name; grey until that
+   access is connected, then red. The whole gutter of the first access toggles Ersatzzugang (+ / − on hover). */
+.session-line,.session-line.first,.has-backup .session-line.first{top:-13px;height:37px;width:24px;border-style:dashed;border-width:0 0 1.5px 1.5px;border-color:#8e748a99;border-radius:0 0 0 18px}
+.session-line.live,.session-line.first.live{border-color:#e54871}
+.session-line.first:before{background:#4e4652;border-color:#8e748a;transition:background .3s,border-color .3s}.session-line.first.live:before{background:#a91e45;border-color:#ee7d99}
+.backup-session .session-line.backup-route{top:-1px;height:26px;border-width:0 0 1.5px 1.5px;border-style:dashed;border-color:#8e748a99}.backup-session .session-line.backup-route.live{border-color:#e54871}
+.backup-route-stub{top:12px;border-left:1.5px dashed #8e748a99;left:-.25px}.backup-route-stub.live{border-left-color:#e54871}
+.backup-open .backup-route-stub,.backup-open .backup-route{filter:none;animation:none}
+.has-backup .backup-toggle,.has-backup .backup-toggle:hover,.has-backup .backup-toggle[aria-expanded=true]{top:-13px;bottom:0;left:-15px;width:30px;height:auto;padding:0;border:0;border-radius:8px;background:transparent;box-shadow:none;color:#ee7d99;display:flex;align-items:center;justify-content:center;z-index:3}
+.has-backup .backup-toggle svg,.has-backup .backup-toggle[aria-expanded=true] svg{width:17px;height:17px;padding:3px;border-radius:50%;background:#1d1a22;border:1.5px solid #ee7d99;opacity:0;transform:none;transition:opacity .35s ease}
+.has-backup .backup-toggle:hover svg,.has-backup .backup-toggle:focus-visible svg{opacity:1}
+.session-copy strong{font-size:20px}
+/* The route starts behind the Pi image itself, so no separate ball is shown. */
+.device .case-image{position:relative;z-index:2}.sessions{z-index:1}
+.session-line.first,.has-backup .session-line.first{top:-46px;height:70px}.session-line.first:before,.session-line.first.live:before{display:none}
+
+/* Access rows show only the name; the connection state lives at the Pi. Help overlays without moving anything. */
+.session,.sessions .session{min-height:54px}.session-copy{position:relative}
+.device-title{margin-bottom:3px}.spec-chip,.spec-chip.muted{font:600 12px 'Segoe UI Variable','Segoe UI',sans-serif;background:none;border:0;padding:0;color:#ef6f93;letter-spacing:.1px}.spec-chip.muted{color:#a59aa7}.spec-chip+.spec-chip:before{content:'·';margin-right:7px;color:#8e748a}
+.session-line.first,.has-backup .session-line.first{height:74px}.backup-session .session-line.backup-route{height:30px}
+
+.spec-flip{display:inline-block;perspective:240px;cursor:default}.spec-flip-rotor{display:inline-grid;justify-items:center;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,0,.2,1)}
+.spec-face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}.spec-back{transform:rotateY(180deg)}.spec-flip .spec-chip+.spec-chip:before{content:none}
+[data-motion=false] .spec-flip-rotor{transition:none}@media(prefers-reduced-motion:reduce){.spec-flip-rotor{transition:none}}
+/* User: route dashes must be clearly visible — 3 px, solid colours. */
+.session-line,.session-line.first,.has-backup .session-line.first,.backup-session .session-line.backup-route{border-width:0 0 3px 3px;border-color:#8e748a}
+.session-line.live,.session-line.first.live,.backup-session .session-line.backup-route.live{border-color:#e54871}
+.backup-route-stub{border-left:3px dashed #8e748a;left:0}.backup-route-stub.live{border-left-color:#e54871}
+.has-backup .backup-toggle{left:-13.5px}
+/* Title, address and status sit as one tight block: IP close under the model, status slightly apart. */
+.device-title{margin-bottom:0}.device-copy>.ip-row{margin-top:-6px;min-height:20px}.device-copy>.device-state{margin-top:2px}
+
+/* Own pictures: a small action fades in above a picture after resting on it for 5 s. */
+.icon-slot{position:relative;display:inline-flex;flex-shrink:0}.icon-edit{position:absolute;left:50%;bottom:calc(100% - 4px);transform:translate(-50%,4px);display:flex;gap:5px;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;z-index:6;white-space:nowrap}
+.icon-slot.shown .icon-edit{opacity:1;transform:translate(-50%,0);pointer-events:auto}.icon-edit button{font:600 11px 'Segoe UI Variable','Segoe UI',sans-serif;color:#fff;background:#352638f2;border:1px solid #d0577a88;border-radius:7px;padding:4px 9px;box-shadow:0 6px 18px #0006}.icon-edit button:hover{background:#4a2b3c}.icon-edit .icon-edit-reset{color:#d8c9d4;border-color:#ffffff22}
+/* Hover ring, always round (also around the wide Pi case): 1 s nothing, by 2 s the first quarter has faded in,
+   by 5 s it is closed. Then it fills grey and carries the white "PNG ändern" itself, no button of its own. */
+.icon-ring{position:absolute;left:50%;top:50%;height:calc(100% + 14px);width:auto;aspect-ratio:1;pointer-events:none;transform:translate(-50%,-50%) rotate(-90deg);overflow:visible;z-index:5}
+/* One continuous stroke from 1 s to 5 s (about a quarter by 2 s, easing out at the end) with the fade-in laid
+   over its first second: no seam where speed could jump. The stroke scales with the circle, so the dash length
+   matches the ring at every size (a non-scaling stroke made the wide Pi case stop half way). */
+.icon-ring circle{fill:#5d5763;fill-opacity:0;stroke:#a59dac;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0;transition:stroke-dashoffset .35s ease,opacity .35s ease,fill-opacity .35s ease}
+.icon-slot.arming .icon-ring circle{animation:icon-ring-draw 4s cubic-bezier(.3,.3,.6,1) 1s both,icon-ring-fade 1s ease-in 1s both}
+@keyframes icon-ring-draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes icon-ring-fade{from{opacity:0}to{opacity:.9}}
+.icon-slot.shown .icon-ring circle{stroke-dashoffset:0;opacity:.95;fill-opacity:.88}
+.icon-slot .icon-edit{top:50%;bottom:auto;transform:translate(-50%,-50%) scale(.9);flex-direction:column;align-items:center;gap:1px}
+.icon-slot.shown .icon-edit{transform:translate(-50%,-50%) scale(1)}
+.icon-slot .icon-edit button{background:none;border:0;box-shadow:none;color:#fff;padding:2px 4px;text-shadow:0 1px 3px #0008}.icon-slot .icon-edit button:hover{background:none;text-decoration:underline}
+.icon-slot .icon-edit .icon-edit-reset{color:#e4dce8;font-weight:500}
+[data-motion=false] .icon-edit,[data-motion=false] .icon-ring circle{transition:none!important}@media(prefers-reduced-motion:reduce){.icon-edit,.icon-ring circle{transition:none!important}}
+/* Waiting for a restarting Pi: amber like connecting; hover offers cancelling the wait. */
+.device-state.connectable.waiting{color:#e9bd85}.device-state.connectable.waiting i{background:#dba45f}.device-state.connectable.waiting:hover i{background:#bdb0c0}
+
+/* Viewer bar: viewer mark, the Pi's system, its name in accent pink; the access name sits in the window title. */
+.screen-mark{position:relative;display:inline-flex;align-items:center;flex-shrink:0;width:26px;height:24px;margin-right:6px;color:#e8dde9}.screen-mark b{position:absolute;right:-8px;bottom:-1px;font:700 6px 'Segoe UI',sans-serif;background:#d5445e;color:#fff;border:1px solid #542235;border-radius:3px;padding:1px 2px;box-shadow:0 1px 3px #0005}
+.screen-title .screen-os{display:inline;font-size:12px;color:#b6a6bc}.screen-title .screen-host{color:#e2577f;font-weight:700}.screen-status .screen-server{font-size:11px;color:#b6a6bc}
+@media(max-width:620px){.screen-title .screen-os,.screen-status .screen-server{display:none}}
+
+/* VNC server on the Pi: compact second card; a non-local listener is flagged red. */
+.vnc-server-card .vnc-scope-warning{color:#ff7a8c}.vnc-server-card .vnc-candidate{color:#e2577f}
+.vnc-update-command{display:flex;align-items:center;gap:8px;margin-top:8px}.vnc-update-command code{flex:1;min-width:0;font-size:11px;padding:6px 8px;border-radius:7px;background:#0005;color:#e8dde9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Board facts sized from the heading (set as --title-size by the renderer): number = heading size,
+   unit and kind at the heading's lowercase height (Segoe caps ~0.7em, x-height ~0.5em). */
+.device-title{align-items:baseline}.device-title .spec-chip{font-size:var(--title-size,19px);font-weight:650;letter-spacing:-.3px;line-height:1.1}
+.device-title .spec-num{font-size:1em}.device-title .spec-unit{font-size:.72em;letter-spacing:0}
+.vnc-server-card{padding:10px 12px;margin-top:0}.vnc-version{display:flex;align-items:center;gap:6px}.vnc-recheck{width:28px;height:28px}.vnc-server-card .vnc-candidate{font-size:11px;font-weight:650}
+.viewer-current>.vnc-version{display:flex;align-items:center;gap:8px}
+.view-screen .integrated-card{margin-bottom:8px}.view-screen .vnc-server-card{margin:0;padding:9px 12px}.vnc-server-card .viewer-current>div{gap:3px}
+.viewer-current>.vnc-version{flex-wrap:nowrap;flex-shrink:0}
+/* Screen view holds the viewer and VNC-server cards within the home panel height. */
+.view-screen .screen-connect{margin-bottom:10px}.view-screen .screen-access-row{margin-bottom:7px}.view-screen .integrated-card{padding:10px 12px;margin-bottom:6px}.view-screen .vnc-server-card{padding:8px 12px}
+
+/* Microphone to the Pi: red while on, small level bar, device list (hidden in narrow windows). */
+.screen-mic{display:inline-flex;align-items:center;gap:6px}.mic-toggle{position:relative}.screen-mic.on .mic-toggle{color:#ff5d73;border-color:#ff5d7380}.mic-dot{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#ff3b55;box-shadow:0 0 6px #ff3b55}
+.mic-level{width:34px;height:5px;border-radius:3px;background:#ffffff1a;overflow:hidden}.mic-level b{display:block;height:100%;background:#ff5d73;transform-origin:left;transition:transform .08s linear}
+.mic-device{max-width:150px;height:30px;font:12px 'Segoe UI',sans-serif;color:#e8dde9;background:#1d1720;border:1px solid #ffffff22;border-radius:7px;padding:0 6px}
+@media(max-width:1100px){.mic-device{max-width:110px}}@media(max-width:860px){.mic-device,.mic-level{display:none}}
+
+/* Badge with the Pi's VNC server name: a little larger and wider so it stays readable. */
+.screen-symbol.with-server .vnc-badge{font-size:7.5px;letter-spacing:0;padding:2px 3px}
+.window-actions .screen-button:has(.with-server){width:60px}.screen-button .screen-symbol.with-server .vnc-badge{font-size:7.5px;padding:2px 3px;right:-14px}
+.brand .screen-symbol.with-server .vnc-badge{font-size:8px;right:-18px}
+
+/* Viewer and Pi-side VNC server are one connection: a dashed arc joins the two cards on the left,
+   grey while disconnected, red while the Pi is connected (like the access routes on home). */
+.screen-chain{position:relative}.screen-chain:before{content:'';position:absolute;left:-12px;top:30px;bottom:27px;width:13px;border:3px dashed #8e748a;border-right:0;border-radius:14px 0 0 14px;pointer-events:none;transition:border-color .35s ease}
+.screen-chain.live:before{border-color:#e54871}
+[data-motion=false] .screen-chain:before{transition:none}
+.screen-chain{padding-left:17px}.screen-chain:before{left:2px;width:12px}
+
+/* The Pi -> first access route is one solid line; while connected a soft light runs along it from
+   the top left to the bottom right and repeats. Backup routes stay dashed grey. */
+.session-line.first,.has-backup .session-line.first{border-style:solid}
+.session-line.first.live:after{content:'';position:absolute;inset:0 0 -3px -3px;border:solid transparent;border-width:0 0 3px 3px;border-radius:0 0 0 18px;background:linear-gradient(135deg,transparent 42%,#ffd3df 50%,transparent 58%) border-box;background-size:300% 300%;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0) border-box;-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0) border-box;animation:route-shimmer 2.6s ease-in-out infinite;pointer-events:none}
+@keyframes route-shimmer{0%{background-position:100% 100%}70%,100%{background-position:0% 0%}}
+[data-motion=false] .session-line.first.live:after{animation:none;display:none}
+@media(prefers-reduced-motion:reduce){.session-line.first.live:after{animation:none;display:none}}
+
+/* Subtitle under the brand: heavier and slightly larger for legibility; the fixed line box keeps the
+   header divider exactly where it was. */
+.brand div>span{font-weight:700;color:#d6cbd9}@media(min-width:501px){.brand div>span{font-size:9px;line-height:11px;height:11px}}
+/* The main route rises out of the case picture: it starts a little higher, under the case, and fades
+   in softly instead of beginning with a hard edge. */
+.session-line.first,.has-backup .session-line.first{top:-62px;height:90px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34px);mask-image:linear-gradient(to bottom,transparent 0,#000 34px)}
+/* The route's horizontal end meets the access name at half the height of its lowercase letters;
+   the Ersatzzugang +/- circle sits correspondingly lower on the line. */
+.session-line.first,.has-backup .session-line.first{height:94.5px}
+.has-backup .backup-toggle,.has-backup .backup-toggle:hover,.has-backup .backup-toggle[aria-expanded=true]{top:-1px}
+/* Ping and answer: the light runs Pi -> access, turns around as soon as it has left the line and runs
+   back to the Pi, then a short pause before the next ping. */
+.session-line.first.live:after{animation:route-ping 4.6s infinite}
+@keyframes route-ping{0%{background-position:100% 100%;animation-timing-function:ease-in}34%{background-position:0% 0%;animation-timing-function:ease-out}68%,100%{background-position:100% 100%}}
+
+/* Viewer status: state with the Pi's VNC server underneath; the dot is centred on both lines. */
+.screen-status-text{display:flex;flex-direction:column;line-height:1.15}.screen-status .screen-server{font-size:10px;color:#b6a6bc}
+.screen-mic{margin-right:4px}
+.screen-title .screen-os{flex-shrink:0}@media(max-width:1150px){.mic-device{max-width:96px}}
+.mic-level{width:46px}
+
+/* Toolbar v2: compact microphone pill (meter left, mic, menu arrow right) and arrangeable tools. */
+.screen-toolbar{overflow:visible;position:relative;z-index:5}
+.tool-slot{display:inline-flex;align-items:center;border-radius:9px;touch-action:none}
+.mic-button{position:relative;height:32px;display:inline-flex;align-items:center;border-radius:8px;background:#ffffff07;border:1px solid #b79aac30;color:#ddd0dc}
+.mic-button.on{border-color:#ff5d7380;color:#ff5d73;background:#ff3b5514}
+.mic-button .mic-toggle{position:relative;height:30px;display:inline-flex;align-items:center;padding:0 8px;background:none;border:0;color:inherit}
+.mic-button .mic-level{margin-left:9px;width:42px}
+.mic-menu-toggle{height:30px;width:22px;display:inline-flex;align-items:center;justify-content:center;background:none;border:0;border-left:1px solid #b79aac30;color:inherit;border-radius:0 7px 7px 0}
+.mic-button:hover,.mic-menu-toggle:hover{background-color:#ffffff10}
+.mic-menu{position:absolute;top:calc(100% + 6px);left:0;min-width:240px;max-width:340px;display:grid;padding:5px;border-radius:10px;background:#211b25f7;border:1px solid #ffffff1f;box-shadow:0 14px 34px #000a;z-index:20}
+.mic-menu button{display:flex;align-items:center;gap:7px;text-align:left;padding:7px 9px;border-radius:7px;background:none;border:0;color:#e8dde9;font:12px 'Segoe UI',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mic-menu button:hover{background:#ffffff12}.mic-menu-check{width:14px;display:inline-flex;color:#ff5d73}
+.mic-device,.screen-mic{display:none}
+/* Arrange mode: everything wiggles; the dragged tool lifts, the target is outlined. */
+.screen-tools.editing .tool-slot{animation:tool-wiggle .32s ease-in-out infinite alternate;cursor:grab}
+.screen-tools.editing .tool-slot:nth-child(even){animation-delay:-.16s}
+.screen-tools.editing .tool-slot>*{pointer-events:none}
+.tool-slot.dragging{opacity:.55;cursor:grabbing}.tool-slot.drop-target{outline:2px dashed #e54871;outline-offset:2px}
+@keyframes tool-wiggle{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+[data-motion=false] .screen-tools.editing .tool-slot{animation:none;outline:1px dashed #b79aac80;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.screen-tools.editing .tool-slot{animation:none;outline:1px dashed #b79aac80;outline-offset:2px}}
+
+/* "Minimiert starten": text first, box on the right. */
+.check-label.check-after{gap:8px}
+/* Viewer and Pi VNC server cards: joined like the main route on home - one solid bracket, grey while
+   disconnected, red while connected with the same ping-and-answer light (top card -> bottom card -> back). */
+.screen-chain:before{border-style:solid}
+.screen-chain.live:after{content:'';position:absolute;left:2px;top:30px;bottom:27px;width:12px;border:solid transparent;border-width:3px 0 3px 3px;border-radius:14px 0 0 14px;background:linear-gradient(180deg,transparent 40%,#ffd3df 50%,transparent 60%) border-box;background-size:100% 300%;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0) border-box;-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0) border-box;animation:chain-ping 4.6s infinite;pointer-events:none}
+@keyframes chain-ping{0%{background-position:0 100%;animation-timing-function:ease-in}34%{background-position:0 0;animation-timing-function:ease-out}68%,100%{background-position:0 100%}}
+[data-motion=false] .screen-chain.live:after{animation:none;display:none}
+@media(prefers-reduced-motion:reduce){.screen-chain.live:after{animation:none;display:none}}
+
+/* B) Home: the main route is dashed grey while disconnected; solid with the ping only when connected. */
+.session-line.first:not(.live),.has-backup .session-line.first:not(.live){border-style:dashed}
+
+/* C) Screen view: the viewer is the main box; a small cable leaves its bottom-left edge, runs down and
+   bends right into the slimmer Pi VNC server box. Dashed grey while disconnected, solid red with the
+   ping-and-answer light while connected. The old side bracket is gone. */
+.screen-chain{padding-left:0}.screen-chain:before,.screen-chain.live:after{content:none;display:none}
+.view-screen .integrated-card{padding:12px 12px;margin-bottom:8px}
+.view-screen .vnc-server-card{position:relative;margin-left:30px;overflow:visible}
+.vnc-server-card:before{content:'';position:absolute;left:-17px;top:-11px;bottom:calc(50% - 1.5px);width:16px;border:0 dashed #8e748a;border-width:0 0 3px 3px;border-radius:0 0 0 12px;pointer-events:none;transition:border-color .35s ease}
+.screen-chain.live .vnc-server-card:before{border-style:solid;border-color:#e54871}
+.screen-chain.live .vnc-server-card:after{content:'';position:absolute;left:-17px;top:-11px;bottom:calc(50% - 1.5px);width:16px;border:solid transparent;border-width:0 0 3px 3px;border-radius:0 0 0 12px;background:linear-gradient(135deg,transparent 42%,#ffd3df 50%,transparent 58%) border-box;background-size:300% 300%;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0) border-box;-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0) border-box;animation:route-ping 4.6s infinite;pointer-events:none}
+[data-motion=false] .screen-chain.live .vnc-server-card:after{display:none}
+@media(prefers-reduced-motion:reduce){.screen-chain.live .vnc-server-card:after{display:none}}
+.viewer-recheck{width:28px;height:28px}.viewer-recheck.spinning svg{animation:recheck-spin .8s linear infinite}
+@keyframes recheck-spin{to{transform:rotate(360deg)}}
+.version-flash{animation:version-flash 1.1s ease-out 1}
+@keyframes version-flash{0%{color:#39ff88;text-shadow:0 0 10px #39ff88cc}60%{color:#39ff88;text-shadow:0 0 6px #39ff8866}100%{color:inherit;text-shadow:none}}
+.viewer-current-ok{color:#5cf29a!important}
+
+/* E) Disconnected companions sleep: grey, slowly breathing, with drifting z's. */
+.agent:not(.live) .avatar{filter:grayscale(1) brightness(.78);animation:companion-breathe 4.2s ease-in-out infinite;transform-origin:50% 90%}
+.avatar-button{position:relative}
+.sleep-z{position:absolute;top:-4px;right:-6px;width:22px;height:30px;pointer-events:none;font:700 11px 'Segoe UI',sans-serif;color:#b9adbd}
+.sleep-z i{position:absolute;left:0;bottom:0;font-style:normal;opacity:0;animation:sleep-z 3.6s ease-in infinite}
+.sleep-z i:nth-child(2){animation-delay:1.2s;font-size:9px}.sleep-z i:nth-child(3){animation-delay:2.4s;font-size:13px}
+@keyframes sleep-z{0%{opacity:0;transform:translate(0,0)}20%{opacity:.9}100%{opacity:0;transform:translate(10px,-22px)}}
+@keyframes companion-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+[data-motion=false] .agent:not(.live) .avatar,[data-motion=false] .sleep-z i{animation:none}[data-motion=false] .sleep-z i{opacity:.7}[data-motion=false] .sleep-z i:nth-child(2){transform:translate(5px,-9px)}[data-motion=false] .sleep-z i:nth-child(3){transform:translate(10px,-19px)}
+@media(prefers-reduced-motion:reduce){.agent:not(.live) .avatar,.sleep-z i{animation:none}.sleep-z i{opacity:.7}}
+
+/* Status text replaces the subtitle in place (own line under the title), so the cards keep their height. */
+.view-screen .viewer-current>div:first-child{display:grid;gap:3px;min-width:0}
+.view-screen .viewer-current>div:first-child>span{min-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vnc-recheck.spinning svg{animation:recheck-spin .8s linear infinite}
+
+/* Quality slider drawn by hand so the measured optimum can be marked: a green dot on the track at
+   --optimum and a green rim on the knob while it sits there. Pink fill and knob as before. */
+.screen-quality input{-webkit-appearance:none;appearance:none;height:16px;background:transparent;cursor:pointer;--knob:13px;--at:calc(var(--knob)/2 + var(--q)*(100% - var(--knob))/9);--best:calc(var(--knob)/2 + var(--optimum)*(100% - var(--knob))/9)}
+.screen-quality input::-webkit-slider-runnable-track{height:7px;border-radius:4px;background:radial-gradient(circle at var(--best) 50%,#38d86c 0 2.3px,#0b3a1d80 2.6px 3.1px,transparent 3.4px),linear-gradient(90deg,#cb2d54 0 var(--at),#ebe8ec var(--at));box-shadow:inset 0 0 0 1px #0000002e}
+.screen-quality input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:var(--knob);height:var(--knob);margin-top:-3px;border:0;border-radius:50%;background:#cb2d54;transition:box-shadow .15s}
+.screen-quality input:focus-visible{outline:none}.screen-quality input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px #f3e9f480}
+.screen-quality input.optimal::-webkit-slider-thumb{box-shadow:0 0 0 2px #5cf29a,0 0 7px #39ff8880}
+/* Longer server names (TigerVNC): a slightly wider button keeps the monitor as visible as with x11vnc. */
+.window-actions .screen-button:has(.long-server){width:68px}
+.screen-button .screen-symbol.long-server{margin-right:17px}.screen-button .screen-symbol.long-server .vnc-badge{right:-22px}
+/* Clipboard setting: one row, a switch per direction on the right. */
+.clipboard-switches{display:grid;gap:3px;justify-items:end;flex-shrink:0}
+.clipboard-switches label{display:flex;align-items:center;gap:9px;font-size:12px;line-height:1.2;color:var(--muted);white-space:nowrap;cursor:pointer}
+/* Four settings rows (with the clipboard switches) fit the fixed panel height without scrolling. */
+.view-settings .setting{padding:9px 0}.view-settings .setting:first-child{padding-top:2px}
+/* Project folder the Pi would refuse: a short hint right at the field. */
+.field-hint{font-size:11px;line-height:1.4;color:#f2a3b6}.field input[aria-invalid="true"]{border-color:#d5445e}
+/* Staged build: one compact line with the button beside it; the restart confirmation takes the full width. */
+.integrated-staged{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:7px;padding-top:7px}
+.integrated-staged>.update-install{padding-top:5px;padding-bottom:5px}
+.integrated-staged .integrated-confirm{flex-basis:100%}
+/* Optional FPS display beside the connection status. */
+.screen-fps{font:600 11px 'Cascadia Code',Consolas,monospace;margin-left:10px;white-space:nowrap;transition:color .6s}
+/* Viewer bar badge: the Pi's VNC server (or noVNC until known), or the frame rate when that is switched on.
+   Larger than before, still within the bar's height. */
+.screen-mark{margin-right:56px}.screen-mark b{left:13px;right:auto;bottom:-5px;font-size:12px;line-height:1.25;padding:1px 6px;border-radius:5px;white-space:nowrap}
+.screen-mark b.fps{background:#1b171f;border-width:1.5px;font-family:'Cascadia Code',Consolas,monospace;font-weight:700;transition:color .6s,border-color .6s}
+/* Pi name with a slim connection bar under it (green, red, amber); the status text slides out on hover. */
+.screen-hostline{display:inline-flex;align-items:center;cursor:default}
+.screen-host{position:relative;z-index:0}
+.screen-host-probe{display:inline-block;width:0;height:0;vertical-align:baseline}
+.screen-host-bar{position:absolute;left:0;right:0;z-index:-1;border-radius:1px;background:#776b7b;overflow:hidden;transition:background .4s,box-shadow .4s}
+.screen-hostline.connected .screen-host-bar{background:#38d86c;box-shadow:0 0 6px #38d86c55}
+.screen-hostline.connecting .screen-host-bar,.screen-hostline.credentials .screen-host-bar,.screen-hostline.waiting .screen-host-bar{background:#dba45f}
+.screen-hostline.error .screen-host-bar,.screen-hostline.disconnected .screen-host-bar{background:#ef5b80;box-shadow:0 0 6px #ef5b8044}
+.screen-hostline.connected .screen-host-bar::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,#ffffffb0 50%,transparent);transform:translateX(-100%);animation:host-shimmer 7s ease-in-out infinite}
+@keyframes host-shimmer{0%,80%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.screen-hostline .screen-host-bar::after{animation:none;display:none}}
+.screen-hostline .screen-status{max-width:0;opacity:0;margin-left:0;overflow:hidden;transition:max-width .45s ease,opacity .35s ease,margin-left .45s ease}
+.screen-hostline:hover .screen-status{max-width:150px;opacity:1;margin-left:10px}
+/* The monitor icon as a little TV: the frame rate runs inside its screen, the server badge sits in front. */
+.screen-mark{width:30px;height:30px;margin-right:50px}.screen-mark b{z-index:1;bottom:-6px;left:14px}
+.screen-fps-in{position:absolute;left:4px;top:6px;width:22px;height:16px;display:flex;align-items:center;justify-content:center;z-index:0;font:700 11px 'Cascadia Code',Consolas,monospace;letter-spacing:-.3px;transition:color .6s}
+/* Server badge back to a small tag, so OS and Pi name keep their place next to the icon. */
+.screen-mark{margin-right:30px}.screen-mark b{font-size:8.5px;line-height:1.2;padding:1px 4px;border-radius:3px;bottom:-4px;left:15px}
+/* System and Pi name a step bolder (the general strong rule kept the name at semibold). */
+.screen-title .screen-os{font-weight:600;color:#cbbccd}.screen-title .screen-host{font-weight:700}
+/* Viewer bar: the server tag hangs on the right of the monitor, slim and fading in from transparent,
+   level with the OS text; system and Pi name keep their look and simply move right. */
+.screen-mark{margin-right:62px}
+.screen-mark b{left:25px;right:auto;top:50%;bottom:auto;transform:translateY(-50%);font-size:9px;line-height:1;padding:1.5px 6px 1.5px 13px;border:0;border-radius:0 4px 4px 0;background:linear-gradient(90deg,rgba(213,68,94,0) 0,#d5445e 12px);box-shadow:none}
+/* Tray: with a long server name the monitor moves further left, so the tag covers less of it. */
+.window-actions .screen-button:has(.long-server){width:72px}
+.screen-button .screen-symbol.long-server{margin-right:29px}.screen-button .screen-symbol.long-server .vnc-badge{right:-30px}
+/* Language switch in the settings header: a pill in the app colours with a round flag knob that shows the
+   language you switch to (German UI: knob right, "English"; English UI: knob left, "Deutsch"). */
+.language-switch{position:relative;width:104px;height:33px;margin-right:5px;padding:0;border-radius:17px;background:linear-gradient(90deg,#3a2733,#4a2a3a);border:1px solid #ee96af70;flex-shrink:0;cursor:pointer;touch-action:none;color:#f6d3de;transition:border-color .2s,filter .2s}
+.language-switch:hover{border-color:#ee96afb0;filter:brightness(1.12)}
+.language-switch:focus-visible{outline:2px solid #ee96af;outline-offset:2px}
+.language-knob{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #ee96af,0 2px 6px #000a;transform:translateX(71px);transition:transform .28s cubic-bezier(.3,.75,.3,1)}
+.language-knob svg{width:100%;height:100%;display:block}
+.language-switch.en .language-knob{transform:none}
+.language-name{position:absolute;top:0;bottom:0;left:13px;display:flex;align-items:center;font:600 12.5px "Segoe UI",sans-serif;pointer-events:none;transition:left .28s cubic-bezier(.3,.75,.3,1)}
+.language-switch.en .language-name{left:37px}
+[data-motion="false"] .language-knob,[data-motion="false"] .language-name,[data-motion="false"] .language-switch{transition:none}
+/* Security key veil: while Windows shows its key dialog the panel fades back in that dialog's tone
+   (dark or light, following the Windows app mode), with a short hint in the middle. */
+.key-veil{position:absolute;inset:0;z-index:30;border-radius:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s ease;backdrop-filter:blur(3px) saturate(.35)}
+.key-veil.show{opacity:1;pointer-events:auto}
+.key-veil.dark{background:rgba(32,32,32,.84);color:#f3f3f3}
+.key-veil.light{background:rgba(243,243,243,.88);color:#1b1b1b}
+.key-veil strong{font:600 16px "Segoe UI",sans-serif}
+.key-veil>span:nth-of-type(2){font:13px "Segoe UI",sans-serif;opacity:.75}
+.key-veil-actions{display:flex;gap:8px;margin-top:16px}
+.key-veil-actions button{font:13px "Segoe UI",sans-serif;padding:6px 16px;border-radius:5px;border:1px solid;cursor:pointer}
+.key-veil.dark .key-veil-actions button{background:#2d2d2d;color:#f3f3f3;border-color:#ffffff1f}
+.key-veil.dark .key-veil-actions button:hover{background:#383838}
+.key-veil.light .key-veil-actions button{background:#fdfdfd;color:#1b1b1b;border-color:#0000001f}
+.key-veil.light .key-veil-actions button:hover{background:#f0f0f0}
+.key-veil-icon{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.key-veil.dark .key-veil-icon{background:#2d2d2d;box-shadow:0 0 0 1px #ffffff1a}
+.key-veil.light .key-veil-icon{background:#ffffff;box-shadow:0 0 0 1px #0000001a}
+[data-motion="false"] .key-veil{transition:none}
+/* The board name connects while the Pi is not connected. */
+.device-title h2.connect-title{cursor:pointer}
+.device-title h2.connect-title:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:#ee96af90}
+.link-section{border-top:1px solid var(--line);margin:16px 0 4px;padding-top:14px;display:grid;gap:9px}.link-section h3{margin:0;font-size:13px;font-weight:650;letter-spacing:-.1px;color:#eadfe9}.link-section .field{margin:6px 0 0}.link-section .permission{margin:6px 0 0}.link-section .muted-note{font-size:11px}.link-state{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.5;color:#d6c9d6}.link-state i{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px;background:#776b7b}.link-state.good i{background:#45ce79;box-shadow:0 0 8px #38d86c33}.link-state.warn{color:#f3c79a}.link-state.warn i{background:#dba45f}.link-state.busy i{background:#dba45f;animation:waitpulse 1.3s ease-in-out infinite}.link-actions{display:flex;gap:7px;flex-wrap:wrap}
+.setup-list{display:grid;gap:8px;margin-top:2px}.setup-section{border:1px solid var(--line);border-radius:10px;background:#120f1738}.setup-section>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;padding:11px 12px;font-size:13px}.setup-section>summary::-webkit-details-marker{display:none}.setup-section>summary:hover{background:#ffffff06;border-radius:10px}.setup-mark{width:16px;height:16px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1.5px solid #dba45f;color:#fff}.setup-section.done .setup-mark{background:#2f9e5b;border-color:#45ce79}.setup-title{font-weight:650;color:#eadfe9;white-space:nowrap}.setup-summary{flex:1;min-width:0;text-align:right;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.setup-section:not(.done) .setup-summary{color:#f3c79a}.setup-caret{flex-shrink:0;color:#b9a5b6;transition:transform .2s}.setup-section[open] .setup-caret{transform:rotate(180deg)}.setup-body{padding:2px 12px 13px;display:grid;gap:9px}.setup-body .field{margin:4px 0 0}.setup-body .permission{margin:4px 0 0}.setup-body .dialog-actions{margin-top:6px}.setup-body .muted-note{font-size:11px}.setup-body .dialog-description{margin:0}.setup-guide ol{margin:8px 0 0;padding:0;list-style:none;counter-reset:step;display:grid;gap:12px}.setup-guide li{counter-increment:step;display:grid;gap:6px;justify-items:start;padding-left:26px;position:relative}.setup-guide li:before{content:counter(step);position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;background:#a91e45;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}.setup-guide li strong{font-size:12px}.setup-guide li span{font-size:11px;line-height:1.55;color:var(--muted)}.setup-code{display:block;white-space:pre;font:11px 'Cascadia Code',Consolas,monospace;color:#d8d2e6;background:#0d0d1488;border:1px solid #98728a40;border-radius:6px;padding:7px 9px}.setup-inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.setup-inline .key-button{font-size:11px;padding:0}.folder-chips{display:flex;flex-wrap:wrap;gap:6px}.folder-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;background:#ffffff07;border:1px solid #a6758c55;color:#ddcbd8;font-size:11px}.folder-chip:hover{background:#ffffff12}.folder-chip.selected{background:#a91e4555;border-color:#ee7d99;color:#fff}.first-run{border:1px solid #b36e8155;border-radius:12px;background:#120f1755;padding:14px;margin:14px 0 4px;display:grid;gap:6px}.first-run>strong{font-size:15px}
+.setup-section[open]>.setup-body{animation:setup-open .2s ease-out}@keyframes setup-open{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}[data-motion=false] .setup-section[open]>.setup-body{animation:none}@media(prefers-reduced-motion:reduce){.setup-section[open]>.setup-body{animation:none}}
+.setup-list{grid-template-columns:minmax(0,1fr)}.setup-section{min-width:0}.setup-title{white-space:normal;flex:1 1 auto;min-width:0;line-height:1.35}.setup-summary{flex:0 1 auto;max-width:45%}.setup-body{grid-template-columns:minmax(0,1fr)}.setup-body>*{min-width:0;max-width:100%}.setup-code{overflow-x:auto;max-width:100%}.folder-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-picker{display:grid;gap:7px;min-width:0}.folder-trail{display:flex;flex-wrap:wrap;align-items:center;gap:4px;color:#b9a5b6}.folder-crumb-wrap{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%}.folder-chip.crumb{animation:crumb-in .2s ease-out}.folder-chips>.folder-chip{animation:chip-in .2s ease-out both}.folder-picker.leaving .folder-chips>.folder-chip{opacity:0;transform:scale(.96);transition:opacity .14s,transform .14s}.folder-note{font-size:11px;color:var(--muted);padding:4px 2px}@keyframes chip-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}@keyframes crumb-in{from{opacity:.4;transform:translateX(10px)}to{opacity:1;transform:none}}[data-motion=false] .folder-chip,[data-motion=false] .folder-picker.leaving .folder-chips>.folder-chip{animation:none;transition:none}@media(prefers-reduced-motion:reduce){.folder-chip,.folder-picker.leaving .folder-chips>.folder-chip{animation:none;transition:none}}
+.folder-chip.add{border-style:dashed;color:#c9b4c4;background:transparent}.folder-chip.add:hover{color:#fff;border-color:#ee7d99}.folder-new{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;animation:chip-in .2s ease-out both}.folder-new input{flex:1 1 150px;min-width:0;padding:5px 10px;border-radius:999px;border:1px solid #ee7d99aa;background:#0d0d1488;color:#fff;font-size:11px;outline:none}.folder-new input:focus{border-color:#ee7d99;box-shadow:0 0 0 2px #a91e4540}.folder-new .folder-chip:disabled{opacity:.5;cursor:default}.folder-note.error{color:#f3a08f;flex-basis:100%;padding:0 4px}[data-motion=false] .folder-new{animation:none}@media(prefers-reduced-motion:reduce){.folder-new{animation:none}}
+
+.terminal-stage>header{display:grid;grid-template-columns:1fr auto 1fr}.terminal-stage>header>.terminal-channel{justify-self:end}.terminal-keys{font-size:11px;color:#c9b4c4;white-space:nowrap;text-align:center}.terminal-keys kbd{display:inline-block;font:600 10px 'Segoe UI',sans-serif;color:#f1e6ef;background:#ffffff10;border:1px solid #a6758c66;border-bottom-width:2px;border-radius:4px;padding:1px 5px;margin:0 1px}@media(max-width:620px){.terminal-stage>header>.terminal-channel{display:none}.terminal-stage>header{grid-template-columns:auto 1fr}.terminal-keys{justify-self:end}}@media(max-width:420px){.terminal-keys{display:none}}
+.pi-versions{display:grid;gap:5px;min-width:0}.pi-versions .muted-note{margin:0}
+/* Settings footer: history left, shut down exactly in the middle, quit right. */
+.app-footer.footer-settings{display:grid;grid-template-columns:1fr auto 1fr}.footer-settings .key-button:first-child{justify-self:start}.footer-settings .key-button:last-child{justify-self:end}
+@media(max-width:500px){.app-footer.footer-settings{display:flex;flex-wrap:wrap;justify-content:space-between}}
+/* Shut down / restart: a short question in place of the settings, no dialog on top. */
+.power-view{display:flex;flex-direction:column;gap:11px;min-height:100%;font-size:13px;line-height:1.5;color:#d6c9d6}.power-view p{margin:0}
+.power-target{display:flex;align-items:baseline;gap:10px}.power-target strong{font-size:17px;color:#f4eff3}.power-target code{font-size:12px;color:var(--muted)}
+.power-check{border:1px solid var(--line);border-radius:10px;background:#120f1738;padding:10px 12px;font-size:12px}
+.power-check p{display:flex;align-items:center;gap:8px}.power-check .good i{width:7px;height:7px;border-radius:50%;background:#45ce79;flex-shrink:0}
+.power-check.warn{border-color:#dba45f88;background:#dba45f14}.power-check.warn p{color:#f3c79a}.power-check .power-error{color:#f3a08f}
+.power-check ul{margin:5px 0 0;padding:0 0 0 25px;list-style:none}.power-check li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.55}
+.power-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:9px;margin-top:auto;padding-top:2px}.power-actions .small-button:first-child{margin-right:auto}
+.power-actions .small-button{font-size:13px;min-height:38px;padding:8px 13px}.power-actions .primary-action.compact{width:auto;flex:0 0 auto;white-space:nowrap;min-height:38px;font-size:14px;gap:8px;padding:8px 15px}

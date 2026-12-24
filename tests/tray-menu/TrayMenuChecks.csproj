@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWindowsForms>true</UseWindowsForms><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+ <ItemGroup>
+  <Compile Include="../../native/LetterMotion.cs" Link="LetterMotion.cs"/>
+  <Compile Include="../../native/TrayMenu.cs" Link="TrayMenu.cs"/>
+ </ItemGroup>
+</Project>
